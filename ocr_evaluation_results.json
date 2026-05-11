@@ -1,0 +1,686 @@
+{
+  "total_evaluated": 50,
+  "missing_ocr": 0,
+  "missing_goldstandard": 0,
+  "overall_cer": 0.0366,
+  "overall_wer": 0.115,
+  "by_year": {
+    "1950": {
+      "count": 6,
+      "mean_cer": 0.0049,
+      "mean_wer": 0.0213
+    },
+    "1951": {
+      "count": 4,
+      "mean_cer": 0.0261,
+      "mean_wer": 0.1029
+    },
+    "1952": {
+      "count": 4,
+      "mean_cer": 0.0257,
+      "mean_wer": 0.1375
+    },
+    "1953": {
+      "count": 4,
+      "mean_cer": 0.0351,
+      "mean_wer": 0.095
+    },
+    "1954": {
+      "count": 3,
+      "mean_cer": 0.0106,
+      "mean_wer": 0.0229
+    },
+    "1955": {
+      "count": 2,
+      "mean_cer": 0.0248,
+      "mean_wer": 0.1655
+    },
+    "1956": {
+      "count": 2,
+      "mean_cer": 0.2118,
+      "mean_wer": 0.3098
+    },
+    "1957": {
+      "count": 2,
+      "mean_cer": 0.0086,
+      "mean_wer": 0.1108
+    },
+    "1958": {
+      "count": 2,
+      "mean_cer": 0.0123,
+      "mean_wer": 0.0746
+    },
+    "1959": {
+      "count": 2,
+      "mean_cer": 0.097,
+      "mean_wer": 0.177
+    },
+    "1960": {
+      "count": 5,
+      "mean_cer": 0.0282,
+      "mean_wer": 0.1305
+    },
+    "1961": {
+      "count": 6,
+      "mean_cer": 0.0193,
+      "mean_wer": 0.1118
+    },
+    "1962": {
+      "count": 6,
+      "mean_cer": 0.0519,
+      "mean_wer": 0.143
+    },
+    "1963": {
+      "count": 1,
+      "mean_cer": 0.0076,
+      "mean_wer": 0.0556
+    },
+    "1965": {
+      "count": 1,
+      "mean_cer": 0.1391,
+      "mean_wer": 0.2982
+    }
+  },
+  "individual_results": [
+    {
+      "filename": "1950-01page_464.md",
+      "year": 1950,
+      "month": 1,
+      "page_num": 464,
+      "cer": 0.0128,
+      "wer": 0.0329,
+      "gs_chars": 1015,
+      "gs_words": 153,
+      "ocr_chars": 1025,
+      "ocr_words": 154
+    },
+    {
+      "filename": "1950-02page_1013.md",
+      "year": 1950,
+      "month": 2,
+      "page_num": 1013,
+      "cer": 0.0054,
+      "wer": 0.0333,
+      "gs_chars": 369,
+      "gs_words": 60,
+      "ocr_chars": 368,
+      "ocr_words": 60
+    },
+    {
+      "filename": "1950-04page_991.md",
+      "year": 1950,
+      "month": 4,
+      "page_num": 991,
+      "cer": 0.0046,
+      "wer": 0.027,
+      "gs_chars": 1939,
+      "gs_words": 333,
+      "ocr_chars": 1939,
+      "ocr_words": 330
+    },
+    {
+      "filename": "1950-04page_1159.md",
+      "year": 1950,
+      "month": 4,
+      "page_num": 1159,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gs_chars": 259,
+      "gs_words": 35,
+      "ocr_chars": 257,
+      "ocr_words": 34
+    },
+    {
+      "filename": "1950-05page_691.md",
+      "year": 1950,
+      "month": 5,
+      "page_num": 691,
+      "cer": 0.0025,
+      "wer": 0.0189,
+      "gs_chars": 396,
+      "gs_words": 53,
+      "ocr_chars": 396,
+      "ocr_words": 53
+    },
+    {
+      "filename": "1950-11page_36.md",
+      "year": 1950,
+      "month": 11,
+      "page_num": 36,
+      "cer": 0.0039,
+      "wer": 0.0156,
+      "gs_chars": 2036,
+      "gs_words": 389,
+      "ocr_chars": 2040,
+      "ocr_words": 389
+    },
+    {
+      "filename": "1951-03page_204.md",
+      "year": 1951,
+      "month": 3,
+      "page_num": 204,
+      "cer": 0.0418,
+      "wer": 0.1012,
+      "gs_chars": 1800,
+      "gs_words": 250,
+      "ocr_chars": 1833,
+      "ocr_words": 251
+    },
+    {
+      "filename": "1951-03page_470.md",
+      "year": 1951,
+      "month": 3,
+      "page_num": 470,
+      "cer": 0.0288,
+      "wer": 0.1259,
+      "gs_chars": 1084,
+      "gs_words": 145,
+      "ocr_chars": 1091,
+      "ocr_words": 145
+    },
+    {
+      "filename": "1951-04page_255.md",
+      "year": 1951,
+      "month": 4,
+      "page_num": 255,
+      "cer": 0.0163,
+      "wer": 0.0716,
+      "gs_chars": 2579,
+      "gs_words": 367,
+      "ocr_chars": 2556,
+      "ocr_words": 359
+    },
+    {
+      "filename": "1951-10page_300.md",
+      "year": 1951,
+      "month": 10,
+      "page_num": 300,
+      "cer": 0.0175,
+      "wer": 0.1129,
+      "gs_chars": 457,
+      "gs_words": 62,
+      "ocr_chars": 462,
+      "ocr_words": 64
+    },
+    {
+      "filename": "1952-01page_470.md",
+      "year": 1952,
+      "month": 1,
+      "page_num": 470,
+      "cer": 0.0448,
+      "wer": 0.1736,
+      "gs_chars": 1033,
+      "gs_words": 123,
+      "ocr_chars": 1043,
+      "ocr_words": 125
+    },
+    {
+      "filename": "1952-01page_904.md",
+      "year": 1952,
+      "month": 1,
+      "page_num": 904,
+      "cer": 0.0219,
+      "wer": 0.1509,
+      "gs_chars": 368,
+      "gs_words": 54,
+      "ocr_chars": 367,
+      "ocr_words": 52
+    },
+    {
+      "filename": "1952-03page_7.md",
+      "year": 1952,
+      "month": 3,
+      "page_num": 7,
+      "cer": 0.0114,
+      "wer": 0.05,
+      "gs_chars": 176,
+      "gs_words": 20,
+      "ocr_chars": 175,
+      "ocr_words": 19
+    },
+    {
+      "filename": "1952-05page_671.md",
+      "year": 1952,
+      "month": 5,
+      "page_num": 671,
+      "cer": 0.0246,
+      "wer": 0.1754,
+      "gs_chars": 493,
+      "gs_words": 59,
+      "ocr_chars": 488,
+      "ocr_words": 51
+    },
+    {
+      "filename": "1953-01page_700.md",
+      "year": 1953,
+      "month": 1,
+      "page_num": 700,
+      "cer": 0.0283,
+      "wer": 0.1493,
+      "gs_chars": 501,
+      "gs_words": 69,
+      "ocr_chars": 509,
+      "ocr_words": 69
+    },
+    {
+      "filename": "1953-04page_740.md",
+      "year": 1953,
+      "month": 4,
+      "page_num": 740,
+      "cer": 0.0454,
+      "wer": 0.0377,
+      "gs_chars": 729,
+      "gs_words": 104,
+      "ocr_chars": 747,
+      "ocr_words": 105
+    },
+    {
+      "filename": "1953-08page_480.md",
+      "year": 1953,
+      "month": 8,
+      "page_num": 480,
+      "cer": 0.0048,
+      "wer": 0.0439,
+      "gs_chars": 842,
+      "gs_words": 114,
+      "ocr_chars": 846,
+      "ocr_words": 113
+    },
+    {
+      "filename": "1953-09page_409.md",
+      "year": 1953,
+      "month": 9,
+      "page_num": 409,
+      "cer": 0.0618,
+      "wer": 0.1493,
+      "gs_chars": 2658,
+      "gs_words": 342,
+      "ocr_chars": 2646,
+      "ocr_words": 342
+    },
+    {
+      "filename": "1954-03page_562.md",
+      "year": 1954,
+      "month": 3,
+      "page_num": 562,
+      "cer": 0.0292,
+      "wer": 0.0492,
+      "gs_chars": 485,
+      "gs_words": 62,
+      "ocr_chars": 486,
+      "ocr_words": 61
+    },
+    {
+      "filename": "1954-09page_694.md",
+      "year": 1954,
+      "month": 9,
+      "page_num": 694,
+      "cer": 0.0025,
+      "wer": 0.0196,
+      "gs_chars": 426,
+      "gs_words": 49,
+      "ocr_chars": 400,
+      "ocr_words": 49
+    },
+    {
+      "filename": "1954-11page_834.md",
+      "year": 1954,
+      "month": 11,
+      "page_num": 834,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gs_chars": 239,
+      "gs_words": 31,
+      "ocr_chars": 236,
+      "ocr_words": 31
+    },
+    {
+      "filename": "1955-10page_702.md",
+      "year": 1955,
+      "month": 10,
+      "page_num": 702,
+      "cer": 0.0201,
+      "wer": 0.1579,
+      "gs_chars": 921,
+      "gs_words": 125,
+      "ocr_chars": 913,
+      "ocr_words": 118
+    },
+    {
+      "filename": "1955-12page_16.md",
+      "year": 1955,
+      "month": 12,
+      "page_num": 16,
+      "cer": 0.0296,
+      "wer": 0.1731,
+      "gs_chars": 409,
+      "gs_words": 52,
+      "ocr_chars": 413,
+      "ocr_words": 51
+    },
+    {
+      "filename": "1956-05page_766.md",
+      "year": 1956,
+      "month": 5,
+      "page_num": 766,
+      "cer": 0.0782,
+      "wer": 0.1077,
+      "gs_chars": 1058,
+      "gs_words": 134,
+      "ocr_chars": 982,
+      "ocr_words": 126
+    },
+    {
+      "filename": "1956-12page_770.md",
+      "year": 1956,
+      "month": 12,
+      "page_num": 770,
+      "cer": 0.3455,
+      "wer": 0.5119,
+      "gs_chars": 524,
+      "gs_words": 82,
+      "ocr_chars": 587,
+      "ocr_words": 94
+    },
+    {
+      "filename": "1957-05page_782.md",
+      "year": 1957,
+      "month": 5,
+      "page_num": 782,
+      "cer": 0.0125,
+      "wer": 0.1509,
+      "gs_chars": 406,
+      "gs_words": 54,
+      "ocr_chars": 403,
+      "ocr_words": 51
+    },
+    {
+      "filename": "1957-10page_670.md",
+      "year": 1957,
+      "month": 10,
+      "page_num": 670,
+      "cer": 0.0048,
+      "wer": 0.0706,
+      "gs_chars": 629,
+      "gs_words": 86,
+      "ocr_chars": 627,
+      "ocr_words": 85
+    },
+    {
+      "filename": "1958-01page_568.md",
+      "year": 1958,
+      "month": 1,
+      "page_num": 568,
+      "cer": 0.0114,
+      "wer": 0.0732,
+      "gs_chars": 627,
+      "gs_words": 81,
+      "ocr_chars": 625,
+      "ocr_words": 80
+    },
+    {
+      "filename": "1958-05page_683.md",
+      "year": 1958,
+      "month": 5,
+      "page_num": 683,
+      "cer": 0.0132,
+      "wer": 0.0759,
+      "gs_chars": 536,
+      "gs_words": 80,
+      "ocr_chars": 539,
+      "ocr_words": 80
+    },
+    {
+      "filename": "1959-09page_609.md",
+      "year": 1959,
+      "month": 9,
+      "page_num": 609,
+      "cer": 0.1053,
+      "wer": 0.2022,
+      "gs_chars": 692,
+      "gs_words": 91,
+      "ocr_chars": 740,
+      "ocr_words": 96
+    },
+    {
+      "filename": "1959-11page_691.md",
+      "year": 1959,
+      "month": 11,
+      "page_num": 691,
+      "cer": 0.0888,
+      "wer": 0.1517,
+      "gs_chars": 1072,
+      "gs_words": 147,
+      "ocr_chars": 1031,
+      "ocr_words": 140
+    },
+    {
+      "filename": "1960-04page_666.md",
+      "year": 1960,
+      "month": 4,
+      "page_num": 666,
+      "cer": 0.0373,
+      "wer": 0.2926,
+      "gs_chars": 3008,
+      "gs_words": 388,
+      "ocr_chars": 3030,
+      "ocr_words": 409
+    },
+    {
+      "filename": "1960-05page_454.md",
+      "year": 1960,
+      "month": 5,
+      "page_num": 454,
+      "cer": 0.0291,
+      "wer": 0.1985,
+      "gs_chars": 1079,
+      "gs_words": 129,
+      "ocr_chars": 1086,
+      "ocr_words": 141
+    },
+    {
+      "filename": "1960-06page_546.md",
+      "year": 1960,
+      "month": 6,
+      "page_num": 546,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gs_chars": 55,
+      "gs_words": 10,
+      "ocr_chars": 54,
+      "ocr_words": 10
+    },
+    {
+      "filename": "1960-07page_817.md",
+      "year": 1960,
+      "month": 7,
+      "page_num": 817,
+      "cer": 0.0744,
+      "wer": 0.1613,
+      "gs_chars": 717,
+      "gs_words": 122,
+      "ocr_chars": 686,
+      "ocr_words": 115
+    },
+    {
+      "filename": "1960-08page_925.md",
+      "year": 1960,
+      "month": 8,
+      "page_num": 925,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gs_chars": 322,
+      "gs_words": 49,
+      "ocr_chars": 319,
+      "ocr_words": 47
+    },
+    {
+      "filename": "1961-02page_633.md",
+      "year": 1961,
+      "month": 2,
+      "page_num": 633,
+      "cer": 0.029,
+      "wer": 0.3,
+      "gs_chars": 139,
+      "gs_words": 20,
+      "ocr_chars": 137,
+      "ocr_words": 18
+    },
+    {
+      "filename": "1961-02page_1044.md",
+      "year": 1961,
+      "month": 2,
+      "page_num": 1044,
+      "cer": 0.0181,
+      "wer": 0.0909,
+      "gs_chars": 277,
+      "gs_words": 44,
+      "ocr_chars": 274,
+      "ocr_words": 43
+    },
+    {
+      "filename": "1961-06page_1083.md",
+      "year": 1961,
+      "month": 6,
+      "page_num": 1083,
+      "cer": 0.0236,
+      "wer": 0.1333,
+      "gs_chars": 926,
+      "gs_words": 135,
+      "ocr_chars": 914,
+      "ocr_words": 119
+    },
+    {
+      "filename": "1961-07page_41.md",
+      "year": 1961,
+      "month": 7,
+      "page_num": 41,
+      "cer": 0.0124,
+      "wer": 0.0301,
+      "gs_chars": 1051,
+      "gs_words": 166,
+      "ocr_chars": 1059,
+      "ocr_words": 168
+    },
+    {
+      "filename": "1961-10page_1218.md",
+      "year": 1961,
+      "month": 10,
+      "page_num": 1218,
+      "cer": 0.0253,
+      "wer": 0.0667,
+      "gs_chars": 595,
+      "gs_words": 102,
+      "ocr_chars": 607,
+      "ocr_words": 103
+    },
+    {
+      "filename": "1961-12page_49.md",
+      "year": 1961,
+      "month": 12,
+      "page_num": 49,
+      "cer": 0.0074,
+      "wer": 0.05,
+      "gs_chars": 423,
+      "gs_words": 59,
+      "ocr_chars": 410,
+      "ocr_words": 47
+    },
+    {
+      "filename": "1962-01page_1112.md",
+      "year": 1962,
+      "month": 1,
+      "page_num": 1112,
+      "cer": 0.035,
+      "wer": 0.1329,
+      "gs_chars": 1144,
+      "gs_words": 149,
+      "ocr_chars": 1149,
+      "ocr_words": 134
+    },
+    {
+      "filename": "1962-02page_1087.md",
+      "year": 1962,
+      "month": 2,
+      "page_num": 1087,
+      "cer": 0.0,
+      "wer": 0.0,
+      "gs_chars": 280,
+      "gs_words": 37,
+      "ocr_chars": 283,
+      "ocr_words": 37
+    },
+    {
+      "filename": "1962-05page_453.md",
+      "year": 1962,
+      "month": 5,
+      "page_num": 453,
+      "cer": 0.2569,
+      "wer": 0.5952,
+      "gs_chars": 950,
+      "gs_words": 161,
+      "ocr_chars": 999,
+      "ocr_words": 190
+    },
+    {
+      "filename": "1962-07page_355.md",
+      "year": 1962,
+      "month": 7,
+      "page_num": 355,
+      "cer": 0.0025,
+      "wer": 0.0172,
+      "gs_chars": 406,
+      "gs_words": 58,
+      "ocr_chars": 408,
+      "ocr_words": 58
+    },
+    {
+      "filename": "1962-08page_839.md",
+      "year": 1962,
+      "month": 8,
+      "page_num": 839,
+      "cer": 0.0086,
+      "wer": 0.0514,
+      "gs_chars": 2684,
+      "gs_words": 378,
+      "ocr_chars": 2684,
+      "ocr_words": 369
+    },
+    {
+      "filename": "1962-09page_901.md",
+      "year": 1962,
+      "month": 9,
+      "page_num": 901,
+      "cer": 0.0084,
+      "wer": 0.0612,
+      "gs_chars": 361,
+      "gs_words": 49,
+      "ocr_chars": 359,
+      "ocr_words": 46
+    },
+    {
+      "filename": "1963-01page_919.md",
+      "year": 1963,
+      "month": 1,
+      "page_num": 919,
+      "cer": 0.0076,
+      "wer": 0.0556,
+      "gs_chars": 552,
+      "gs_words": 76,
+      "ocr_chars": 535,
+      "ocr_words": 65
+    },
+    {
+      "filename": "1965-01page_1090.md",
+      "year": 1965,
+      "month": 1,
+      "page_num": 1090,
+      "cer": 0.1391,
+      "wer": 0.2982,
+      "gs_chars": 800,
+      "gs_words": 114,
+      "ocr_chars": 883,
+      "ocr_words": 124
+    }
+  ]
+}

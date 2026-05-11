@@ -1,0 +1,502 @@
+[
+  {
+    "filename": "1950-01page_464.md",
+    "year": 1950,
+    "month": 1,
+    "page_num": 464,
+    "image": "ocr_evaluation_sample/1950-01page_464.png",
+    "ocr_markdown_original": "output_folders/1950/01/1950-01page_464.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1950-01page_464.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1950-02page_1013.md",
+    "year": 1950,
+    "month": 2,
+    "page_num": 1013,
+    "image": "ocr_evaluation_sample/1950-02page_1013.png",
+    "ocr_markdown_original": "output_folders/1950/02/1950-02page_1013.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1950-02page_1013.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1950-04page_991.md",
+    "year": 1950,
+    "month": 4,
+    "page_num": 991,
+    "image": "ocr_evaluation_sample/1950-04page_991.png",
+    "ocr_markdown_original": "output_folders/1950/04/1950-04page_991.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1950-04page_991.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1950-04page_1159.md",
+    "year": 1950,
+    "month": 4,
+    "page_num": 1159,
+    "image": "ocr_evaluation_sample/1950-04page_1159.png",
+    "ocr_markdown_original": "output_folders/1950/04/1950-04page_1159.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1950-04page_1159.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1950-05page_691.md",
+    "year": 1950,
+    "month": 5,
+    "page_num": 691,
+    "image": "ocr_evaluation_sample/1950-05page_691.png",
+    "ocr_markdown_original": "output_folders/1950/05/1950-05page_691.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1950-05page_691.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1950-11page_36.md",
+    "year": 1950,
+    "month": 11,
+    "page_num": 36,
+    "image": "ocr_evaluation_sample/1950-11page_36.png",
+    "ocr_markdown_original": "output_folders/1950/11/1950-11page_36.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1950-11page_36.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1951-03page_204.md",
+    "year": 1951,
+    "month": 3,
+    "page_num": 204,
+    "image": "ocr_evaluation_sample/1951-03page_204.png",
+    "ocr_markdown_original": "output_folders/1951/03/1951-03page_204.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1951-03page_204.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1951-03page_470.md",
+    "year": 1951,
+    "month": 3,
+    "page_num": 470,
+    "image": "ocr_evaluation_sample/1951-03page_470.png",
+    "ocr_markdown_original": "output_folders/1951/03/1951-03page_470.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1951-03page_470.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1951-04page_255.md",
+    "year": 1951,
+    "month": 4,
+    "page_num": 255,
+    "image": "ocr_evaluation_sample/1951-04page_255.png",
+    "ocr_markdown_original": "output_folders/1951/04/1951-04page_255.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1951-04page_255.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1951-10page_300.md",
+    "year": 1951,
+    "month": 10,
+    "page_num": 300,
+    "image": "ocr_evaluation_sample/1951-10page_300.png",
+    "ocr_markdown_original": "output_folders/1951/10/1951-10page_300.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1951-10page_300.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1952-01page_470.md",
+    "year": 1952,
+    "month": 1,
+    "page_num": 470,
+    "image": "ocr_evaluation_sample/1952-01page_470.png",
+    "ocr_markdown_original": "output_folders/1952/01/1952-01page_470.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1952-01page_470.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1952-01page_904.md",
+    "year": 1952,
+    "month": 1,
+    "page_num": 904,
+    "image": "ocr_evaluation_sample/1952-01page_904.png",
+    "ocr_markdown_original": "output_folders/1952/01/1952-01page_904.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1952-01page_904.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1952-03page_7.md",
+    "year": 1952,
+    "month": 3,
+    "page_num": 7,
+    "image": "ocr_evaluation_sample/1952-03page_7.png",
+    "ocr_markdown_original": "output_folders/1952/03/1952-03page_7.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1952-03page_7.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1952-05page_671.md",
+    "year": 1952,
+    "month": 5,
+    "page_num": 671,
+    "image": "ocr_evaluation_sample/1952-05page_671.png",
+    "ocr_markdown_original": "output_folders/1952/05/1952-05page_671.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1952-05page_671.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1953-01page_700.md",
+    "year": 1953,
+    "month": 1,
+    "page_num": 700,
+    "image": "ocr_evaluation_sample/1953-01page_700.png",
+    "ocr_markdown_original": "output_folders/1953/01/1953-01page_700.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1953-01page_700.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1953-04page_740.md",
+    "year": 1953,
+    "month": 4,
+    "page_num": 740,
+    "image": "ocr_evaluation_sample/1953-04page_740.png",
+    "ocr_markdown_original": "output_folders/1953/04/1953-04page_740.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1953-04page_740.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1953-08page_480.md",
+    "year": 1953,
+    "month": 8,
+    "page_num": 480,
+    "image": "ocr_evaluation_sample/1953-08page_480.png",
+    "ocr_markdown_original": "output_folders/1953/08/1953-08page_480.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1953-08page_480.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1953-09page_409.md",
+    "year": 1953,
+    "month": 9,
+    "page_num": 409,
+    "image": "ocr_evaluation_sample/1953-09page_409.png",
+    "ocr_markdown_original": "output_folders/1953/09/1953-09page_409.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1953-09page_409.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1954-03page_562.md",
+    "year": 1954,
+    "month": 3,
+    "page_num": 562,
+    "image": "ocr_evaluation_sample/1954-03page_562.png",
+    "ocr_markdown_original": "output_folders/1954/03/1954-03page_562.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1954-03page_562.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1954-09page_694.md",
+    "year": 1954,
+    "month": 9,
+    "page_num": 694,
+    "image": "ocr_evaluation_sample/1954-09page_694.png",
+    "ocr_markdown_original": "output_folders/1954/09/1954-09page_694.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1954-09page_694.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1954-11page_834.md",
+    "year": 1954,
+    "month": 11,
+    "page_num": 834,
+    "image": "ocr_evaluation_sample/1954-11page_834.png",
+    "ocr_markdown_original": "output_folders/1954/11/1954-11page_834.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1954-11page_834.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1955-10page_702.md",
+    "year": 1955,
+    "month": 10,
+    "page_num": 702,
+    "image": "ocr_evaluation_sample/1955-10page_702.png",
+    "ocr_markdown_original": "output_folders/1955/10/1955-10page_702.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1955-10page_702.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1955-12page_16.md",
+    "year": 1955,
+    "month": 12,
+    "page_num": 16,
+    "image": "ocr_evaluation_sample/1955-12page_16.png",
+    "ocr_markdown_original": "output_folders/1955/12/1955-12page_16.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1955-12page_16.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1956-05page_766.md",
+    "year": 1956,
+    "month": 5,
+    "page_num": 766,
+    "image": "ocr_evaluation_sample/1956-05page_766.png",
+    "ocr_markdown_original": "output_folders/1956/05/1956-05page_766.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1956-05page_766.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1956-12page_770.md",
+    "year": 1956,
+    "month": 12,
+    "page_num": 770,
+    "image": "ocr_evaluation_sample/1956-12page_770.png",
+    "ocr_markdown_original": "output_folders/1956/12/1956-12page_770.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1956-12page_770.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1957-05page_782.md",
+    "year": 1957,
+    "month": 5,
+    "page_num": 782,
+    "image": "ocr_evaluation_sample/1957-05page_782.png",
+    "ocr_markdown_original": "output_folders/1957/05/1957-05page_782.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1957-05page_782.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1957-10page_670.md",
+    "year": 1957,
+    "month": 10,
+    "page_num": 670,
+    "image": "ocr_evaluation_sample/1957-10page_670.png",
+    "ocr_markdown_original": "output_folders/1957/10/1957-10page_670.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1957-10page_670.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1958-01page_568.md",
+    "year": 1958,
+    "month": 1,
+    "page_num": 568,
+    "image": "ocr_evaluation_sample/1958-01page_568.png",
+    "ocr_markdown_original": "output_folders/1958/01/1958-01page_568.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1958-01page_568.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1958-05page_683.md",
+    "year": 1958,
+    "month": 5,
+    "page_num": 683,
+    "image": "ocr_evaluation_sample/1958-05page_683.png",
+    "ocr_markdown_original": "output_folders/1958/05/1958-05page_683.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1958-05page_683.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1959-09page_609.md",
+    "year": 1959,
+    "month": 9,
+    "page_num": 609,
+    "image": "ocr_evaluation_sample/1959-09page_609.png",
+    "ocr_markdown_original": "output_folders/1959/09/1959-09page_609.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1959-09page_609.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1959-11page_691.md",
+    "year": 1959,
+    "month": 11,
+    "page_num": 691,
+    "image": "ocr_evaluation_sample/1959-11page_691.png",
+    "ocr_markdown_original": "output_folders/1959/11/1959-11page_691.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1959-11page_691.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1960-04page_666.md",
+    "year": 1960,
+    "month": 4,
+    "page_num": 666,
+    "image": "ocr_evaluation_sample/1960-04page_666.png",
+    "ocr_markdown_original": "output_folders/1960/04/1960-04page_666.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1960-04page_666.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1960-05page_454.md",
+    "year": 1960,
+    "month": 5,
+    "page_num": 454,
+    "image": "ocr_evaluation_sample/1960-05page_454.png",
+    "ocr_markdown_original": "output_folders/1960/05/1960-05page_454.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1960-05page_454.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1960-06page_546.md",
+    "year": 1960,
+    "month": 6,
+    "page_num": 546,
+    "image": "ocr_evaluation_sample/1960-06page_546.png",
+    "ocr_markdown_original": "output_folders/1960/06/1960-06page_546.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1960-06page_546.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1960-07page_817.md",
+    "year": 1960,
+    "month": 7,
+    "page_num": 817,
+    "image": "ocr_evaluation_sample/1960-07page_817.png",
+    "ocr_markdown_original": "output_folders/1960/07/1960-07page_817.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1960-07page_817.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1960-08page_925.md",
+    "year": 1960,
+    "month": 8,
+    "page_num": 925,
+    "image": "ocr_evaluation_sample/1960-08page_925.png",
+    "ocr_markdown_original": "output_folders/1960/08/1960-08page_925.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1960-08page_925.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1961-02page_633.md",
+    "year": 1961,
+    "month": 2,
+    "page_num": 633,
+    "image": "ocr_evaluation_sample/1961-02page_633.png",
+    "ocr_markdown_original": "output_folders/1961/02/1961-02page_633.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1961-02page_633.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1961-02page_1044.md",
+    "year": 1961,
+    "month": 2,
+    "page_num": 1044,
+    "image": "ocr_evaluation_sample/1961-02page_1044.png",
+    "ocr_markdown_original": "output_folders/1961/02/1961-02page_1044.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1961-02page_1044.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1961-06page_1083.md",
+    "year": 1961,
+    "month": 6,
+    "page_num": 1083,
+    "image": "ocr_evaluation_sample/1961-06page_1083.png",
+    "ocr_markdown_original": "output_folders/1961/06/1961-06page_1083.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1961-06page_1083.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1961-07page_41.md",
+    "year": 1961,
+    "month": 7,
+    "page_num": 41,
+    "image": "ocr_evaluation_sample/1961-07page_41.png",
+    "ocr_markdown_original": "output_folders/1961/07/1961-07page_41.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1961-07page_41.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1961-10page_1218.md",
+    "year": 1961,
+    "month": 10,
+    "page_num": 1218,
+    "image": "ocr_evaluation_sample/1961-10page_1218.png",
+    "ocr_markdown_original": "output_folders/1961/10/1961-10page_1218.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1961-10page_1218.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1961-12page_49.md",
+    "year": 1961,
+    "month": 12,
+    "page_num": 49,
+    "image": "ocr_evaluation_sample/1961-12page_49.png",
+    "ocr_markdown_original": "output_folders/1961/12/1961-12page_49.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1961-12page_49.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1962-01page_1112.md",
+    "year": 1962,
+    "month": 1,
+    "page_num": 1112,
+    "image": "ocr_evaluation_sample/1962-01page_1112.png",
+    "ocr_markdown_original": "output_folders/1962/01/1962-01page_1112.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1962-01page_1112.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1962-02page_1087.md",
+    "year": 1962,
+    "month": 2,
+    "page_num": 1087,
+    "image": "ocr_evaluation_sample/1962-02page_1087.png",
+    "ocr_markdown_original": "output_folders/1962/02/1962-02page_1087.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1962-02page_1087.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1962-05page_453.md",
+    "year": 1962,
+    "month": 5,
+    "page_num": 453,
+    "image": "ocr_evaluation_sample/1962-05page_453.png",
+    "ocr_markdown_original": "output_folders/1962/05/1962-05page_453.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1962-05page_453.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1962-07page_355.md",
+    "year": 1962,
+    "month": 7,
+    "page_num": 355,
+    "image": "ocr_evaluation_sample/1962-07page_355.png",
+    "ocr_markdown_original": "output_folders/1962/07/1962-07page_355.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1962-07page_355.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1962-08page_839.md",
+    "year": 1962,
+    "month": 8,
+    "page_num": 839,
+    "image": "ocr_evaluation_sample/1962-08page_839.png",
+    "ocr_markdown_original": "output_folders/1962/08/1962-08page_839.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1962-08page_839.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1962-09page_901.md",
+    "year": 1962,
+    "month": 9,
+    "page_num": 901,
+    "image": "ocr_evaluation_sample/1962-09page_901.png",
+    "ocr_markdown_original": "output_folders/1962/09/1962-09page_901.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1962-09page_901.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1963-01page_919.md",
+    "year": 1963,
+    "month": 1,
+    "page_num": 919,
+    "image": "ocr_evaluation_sample/1963-01page_919.png",
+    "ocr_markdown_original": "output_folders/1963/01/1963-01page_919.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1963-01page_919.md",
+    "manual_transcription": null
+  },
+  {
+    "filename": "1965-01page_1090.md",
+    "year": 1965,
+    "month": 1,
+    "page_num": 1090,
+    "image": "ocr_evaluation_sample/1965-01page_1090.png",
+    "ocr_markdown_original": "output_folders/1965/01/1965-01page_1090.md",
+    "ocr_markdown_sampled": "sampled_pages_400_undefined/1965-01page_1090.md",
+    "manual_transcription": null
+  }
+]
