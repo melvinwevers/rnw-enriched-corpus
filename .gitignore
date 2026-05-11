@@ -23,6 +23,7 @@ sampled_pages_400_undefined/
 ocr_evaluation_sample/
 ocr_evaluation_comparison/
 ocr-goldstandard/
+archive/
 
 # Large data files
 *.csv
@@ -31,9 +32,6 @@ ocr-goldstandard/
 rnw_pages_csv.csv
 discogs_enrichment.log
 output_categorize.csv
-
-# Radio Flow
-radio_flow/
 
 # IDE
 .vscode/
