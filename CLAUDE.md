@@ -19,28 +19,27 @@ Run in sequence:
 
 ```bash
 # 1. OCR: Convert PDFs to Markdown (GPU required, uses Infinity-Parser-7B / Qwen2.5-VL)
-bash process_pdfs.sh
+bash scripts/ocr/process_pdfs.sh
 # or directly:
-python run_parser_simple.py --input kitlv_rnw_pdfs/ --output output_folders/
+python scripts/ocr/run_parser_simple.py --input kitlv_rnw_pdfs/ --output output_folders/
 
 # 2. Classify documents and detect language
-python categorize.py
+python scripts/enrichment/categorize.py
 # Output: output_categorize.csv (8 document types + language)
 
-# 3. [TODO] Extract broadcast dates from dagrapport pages
-# python scripts/enrichment/extract_dates.py
-# Output: Adds 'broadcast_date' column to output_categorize.csv
+# 3. Extract music references with Discogs enrichment
+python assets/extraction/extract_music_references.py
+# Output: music_references_enriched.jsonl
 
-# 4. [TODO] ML classification with confidence scores
-# python scripts/enrichment/ml_classify.py
-# Output: Adds ML predictions + confidence scores to output_categorize.csv
+# 4. Full enrichment with RNW-main (dates, ML classification, text metrics)
+cd RNW-main/
+jupyter notebook notebooks/categorize.ipynb
+# ... follow RNW-main pipeline ...
+# Output: rnw_pages_csv.csv (with dates, ML scores, detailed language info)
 
-# 5. [TODO] Discogs enrichment (match songs to Discogs database)
-# python scripts/enrichment/discogs_enrichment.py
-# Output: data/enriched/discogs_matches.csv
-
-# 6. Validation notebooks
-jupyter notebook
+# 5. Analysis notebooks
+cd ..
+jupyter notebook notebooks/
 ```
 
 ## Data Flow
@@ -58,40 +57,54 @@ data/enriched/full_enriched.csv → All enrichments combined [TODO]
 data/enriched/discogs_matches.csv → Discogs metadata [TODO]
 ```
 
+## Directory Structure
+
+```
+wereldomroep/
+├── scripts/
+│   ├── ocr/              # OCR pipeline
+│   ├── enrichment/       # Data enrichment
+│   ├── evaluation/       # OCR quality evaluation
+│   └── utils/            # Utility scripts
+├── notebooks/
+│   ├── enrichment/       # Discogs enrichment analysis
+│   ├── analysis/         # Cultural evolution, Bayesian models
+│   └── corpus/           # Corpus characterization
+├── assets/
+│   └── extraction/       # Music reference extraction (symlink)
+├── evaluation/           # OCR evaluation data
+├── figures/              # Publication figures
+├── RNW-main/             # Student project (git submodule)
+└── archive/              # Archived samples
+```
+
 ## Key Scripts
 
-### OCR Pipeline
-- **`run_parser_simple.py`** — Convert PDF → Markdown via Infinity-Parser-7B (Qwen2.5-VL, 200 DPI)
-- **`process_pdfs.sh`** — Wrapper with resume logic (skips processed PDFs)
+### OCR Pipeline (`scripts/ocr/`)
+- **`run_parser_simple.py`** ✅ — Convert PDF → Markdown via Infinity-Parser-7B (Qwen2.5-VL, 200 DPI)
+- **`process_pdfs.sh`** ✅ — Wrapper with resume logic (skips processed PDFs)
 
-### Enrichment Scripts
+### Enrichment (`scripts/enrichment/`)
 - **`categorize.py`** ✅ — Rule-based classification into 8 document types + language detection (nl/en/id/es)
   - Fuzzy regex (1 Levenshtein edit distance)
   - Uses `py3langid` with multiprocessing
   - Output: `output_categorize.csv`
+- **`sample_pages.py`** ✅ — Stratified sampling of "undefined" pages for manual review
 
-- **`extract_dates.py`** [TODO] — Extract broadcast dates from dagrapport pages
-  - 3 regex methods + spaCy NER fallback
-  - Based on RNW-main's date extraction logic
+### Music Extraction (`assets/extraction/`)
+- **`extract_music_references.py`** ✅ — Extract music references with LLM
+  - Scans for MUZIEKPROGRAMMA sections
+  - Extracts title, composers, artists, label, catalog numbers
+  - Output: `music_references_enriched.jsonl`
 
-- **`ml_classify.py`** [TODO] — ML classification with confidence scores
-  - Stage 1: TF-IDF + Complement Naive Bayes (93.7% accuracy)
-  - Stage 2: Logistic Regression (text + layout features, 96.2% accuracy)
-  - Extracts page dimensions, RGB colors from PDFs
-  - Based on RNW-main's classification pipeline
+### Evaluation (`scripts/evaluation/`)
+- **`evaluate_transcriptions.py`** ✅ — Compute OCR error rates (WER, CER)
+- **`select_ocr_evaluation_sample.py`** ✅ — Sample pages for OCR evaluation
+- **`prepare_ocr_comparison.py`** ✅ — Generate side-by-side comparisons
 
-- **`discogs_enrichment.py`** [TODO] — Match songs to Discogs database
-  - Genre, style, geographic origin mapping
-  - Release year extraction
-  - Based on `analysis_enriched.ipynb` logic
-
-### Evaluation
-- **`evaluate_transcriptions.py`** — Compute OCR error rates (WER, CER)
-- **`select_ocr_evaluation_sample.py`** — Sample pages for OCR evaluation
-- **`prepare_ocr_comparison.py`** — Generate side-by-side comparisons
-
-### Sampling
-- **`sample_pages.py`** — Stratified sampling of "undefined" pages for manual review
+### Utilities (`scripts/utils/`)
+- **`patch_cultural_evolution.py`** — Inject cultural evolution cells into notebooks
+- **`install_deps.sh`** — Dependency installer
 
 ## Data Files
 
