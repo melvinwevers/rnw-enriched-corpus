@@ -81,62 +81,25 @@ sampled_pages_200.*
 
 ---
 
-## Phase 3: Extract Features from RNW-main
+## Phase 3: Use RNW-main As-Is (No Extraction Needed)
 
-### 3.1 Date Extraction Script
+**Decision:** Keep RNW-main as git submodule and use its notebooks directly instead of duplicating code.
 
-**Create:** `scripts/enrichment/extract_dates.py`
+### 3.1 Document RNW-main Integration
 
-**Functionality:**
-- Extract dates from dagrapport pages using RNW-main's logic
-- 3 regex methods + spaCy NER fallback
-- Output: Add `broadcast_date` column to `output_categorize.csv`
+**Created:** ✅ `RNW_INTEGRATION_GUIDE.md`
 
-**Source:** Adapt from `RNW-main/notebooks/get_dates/step_1_extract_dates.ipynb`
+**Content:**
+- When to use RNW-main vs. wereldomroep
+- How to run RNW-main notebooks
+- Data flow between the two repos
+- File mapping (which CSV to use when)
 
-**Dependencies:** `spacy`, `nl_core_news_md`
-
----
-
-### 3.2 ML Classification Script
-
-**Create:** `scripts/enrichment/ml_classify.py`
-
-**Functionality:**
-- Stage 1: TF-IDF + Complement Naive Bayes (text features)
-- Stage 2: Logistic Regression (text probabilities + layout features)
-- Extract page dimensions and RGB values from PDFs
-- Output: Add columns to `output_categorize.csv`:
-  - `ml_category` (predicted category)
-  - `ml_confidence_draaiboek` (0-1)
-  - `ml_confidence_nieuws` (0-1)
-  - `ml_confidence_rubriek` (0-1)
-  - `page_width`, `page_height`, `rgb_r`, `rgb_g`, `rgb_b`
-
-**Source:** Adapt from `RNW-main/notebooks/classify/`
-
-**Dependencies:** `sklearn`, `pdf2image`, `PIL`
-
-**Training data:** Requires manually annotated samples (check if exists in RNW-main)
+**Key insight:** `rnw_pages_csv.csv` already exists with dates, ML scores, and detailed language info!
 
 ---
 
-### 3.3 Text Quality Metrics
-
-**Create:** `scripts/enrichment/text_metrics.py`
-
-**Functionality:**
-- Calculate per-page metrics:
-  - Word count
-  - Character count
-  - Type-token ratio (vocabulary richness)
-- Output: Add columns to `output_categorize.csv`
-
-**Source:** Simple computation from markdown files
-
----
-
-### 3.4 Discogs Enrichment Script
+### 3.2 Discogs Enrichment Script
 
 **Create:** `scripts/enrichment/discogs_enrichment.py`
 
