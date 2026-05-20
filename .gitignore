@@ -30,6 +30,8 @@ data/publication/test/
 
 # Large data files
 *.csv
+!data/training/*.csv
+!data/publication/**/*.csv
 *.log
 *.zip
 rnw_pages_csv.csv

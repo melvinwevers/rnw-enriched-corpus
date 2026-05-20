@@ -10,8 +10,8 @@ This is a **data enrichment pipeline** for historical radio broadcast archives f
 
 ## Related Repositories
 
-- **[RNW-main](RNW-main/)** (git submodule) — Student project with ML classification, date extraction, linguistic analysis
 - **[rnw-radio-flow](../rnw-radio-flow/)** — Event-flow analysis pipeline (embedding-based novelty detection)
+- **[RNW-main](https://github.com/...)** (archived) — Student project that inspired ML classification and date extraction
 
 ## Enrichment Pipeline
 
@@ -27,34 +27,30 @@ python scripts/ocr/run_parser_simple.py --input kitlv_rnw_pdfs/ --output output_
 python scripts/enrichment/categorize.py
 # Output: output_categorize.csv (8 document types + language)
 
-# 3. Extract music references with Discogs enrichment
+# 3. (Optional) ML classification of undefined pages
+python scripts/enrichment/ml_classify.py --all
+# Output: output_classification.csv (ML-classified pages)
+
+# 4. Extract music references with Discogs enrichment
 python scripts/extraction/extract_music_references.py
 # Output: data/extraction/music_references_enriched.jsonl
 
-# 4. Full enrichment with RNW-main (dates, ML classification, text metrics)
-cd RNW-main/
-jupyter notebook notebooks/categorize.ipynb
-# ... follow RNW-main pipeline ...
-# Output: rnw_pages_csv.csv (with dates, ML scores, detailed language info)
-
 # 5. Analysis notebooks
-cd ..
 jupyter notebook notebooks/
 ```
 
 ## Data Flow
 
 ```
-kitlv_rnw_pdfs/                → raw source PDFs (1950–1966)
+kitlv_rnw_pdfs/                    → raw source PDFs (1950–1966)
     ↓ run_parser_simple.py
-output_folders/                → 226K markdown files (one per page)
+output_folders/                    → 226K markdown files (one per page)
     ↓ categorize.py
-output_categorize.csv          → 8 document types + language
-    ↓ extract_dates.py [TODO]
-    ↓ ml_classify.py [TODO]
-data/enriched/full_enriched.csv → All enrichments combined [TODO]
-    ↓ discogs_enrichment.py [TODO]
-data/enriched/discogs_matches.csv → Discogs metadata [TODO]
+output_categorize.csv              → 8 document types + language
+    ↓ ml_classify.py (optional)
+output_classification.csv          → ML-classified undefined pages
+    ↓ extract_music_references.py
+data/extraction/music_references_enriched.jsonl → Music metadata + Discogs enrichment
 ```
 
 ## Directory Structure
@@ -93,6 +89,10 @@ wereldomroep/
   - Fuzzy regex (1 Levenshtein edit distance)
   - Uses `py3langid` with multiprocessing
   - Output: `output_categorize.csv`
+- **`ml_classify.py`** ✅ — ML classification of undefined pages (2-stage: ComplementNB + LogisticRegression)
+  - 96.2% accuracy on test set
+  - Classifies into: draaiboek, nieuws, rubriek
+  - Output: `output_classification.csv`
 - **`sample_pages.py`** ✅ — Stratified sampling of "undefined" pages for manual review
 
 ### Music Extraction (`scripts/extraction/`)
