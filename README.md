@@ -2,285 +2,162 @@
 
 **Data enrichment and description for Radio Nederland Wereldomroep (RNW) broadcast archives (1950–1966)**
 
-This repository provides tools to extract, classify, and enrich historical radio broadcast documentation from the KITLV archives. The pipeline processes 226K pages of broadcast logs, extracting structured metadata for cultural and historical analysis.
+Pipeline to extract, classify, and enrich 226K pages of historical radio broadcast documentation from the KITLV archives.
 
 ---
 
-## 🗂️ Repository Structure
-
-```
-wereldomroep/
-├── scripts/
-│   ├── ocr/              # PDF → Markdown pipeline
-│   ├── enrichment/       # Document classification, sampling
-│   ├── evaluation/       # OCR quality assessment
-│   └── utils/            # Miscellaneous tools
-├── notebooks/
-│   ├── enrichment/       # Discogs metadata analysis
-│   ├── analysis/         # Cultural evolution, Bayesian models
-│   └── corpus/           # Corpus characterization
-├── assets/extraction/    # Music reference extraction (symlink)
-├── evaluation/           # OCR evaluation data
-├── figures/              # Publication figures
-├── RNW-main/             # Student project (git submodule)
-└── archive/              # Archived samples
-```
-
----
-
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 - Python 3.11+
 - GPU (16GB+ VRAM) for OCR
-- Infinity-Parser environment (for OCR)
-- API keys (Discogs, SURF/UVA) in `.env`
+- API keys in `.env` (Discogs, SURF/UVA)
 
 ### Installation
 
 ```bash
-# Clone repository
 git clone <repository-url>
 cd wereldomroep
-
-# Initialize submodule
-git submodule update --init --recursive
-
-# Install dependencies
-bash scripts/utils/install_deps.sh
-
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your API keys
-```
-
----
-
-## 📋 Usage
-
-### Option A: Quick Pipeline (Basic Enrichment)
-
-Fast classification without dates or ML (5 minutes):
-
-```bash
-# 1. OCR (if not done already)
-bash scripts/ocr/process_pdfs.sh
-
-# 2. Quick classification
-python scripts/enrichment/categorize.py
-# Output: output_categorize.csv (8 document types + language)
-
-# 3. Optional: Sample undefined pages for review
-python scripts/enrichment/sample_pages.py
-
-# 4. Optional: Extract music references
-python assets/extraction/extract_music_references.py
-# Output: music_references_enriched.jsonl
-```
-
-**Use when:** Prototyping, testing, or you don't need dates/ML confidence.
-
----
-
-### Option B: Full Pipeline (Complete Enrichment)
-
-Comprehensive enrichment with dates, ML classification, and text metrics:
-
-```bash
-# 1. OCR (same as above)
-bash scripts/ocr/process_pdfs.sh
-
-# 2. Run RNW-main full pipeline (dates + ML + text metrics)
-cd RNW-main/
 pip install -r requirements.txt
-
-# Run notebooks in sequence:
-jupyter notebook notebooks/categorize.ipynb          # Classification
-jupyter notebook notebooks/classify/step_1_get_features.ipynb
-jupyter notebook notebooks/classify/step_2_classification.ipynb
-jupyter notebook notebooks/get_dates/step_1_extract_dates.ipynb
-jupyter notebook notebooks/get_dates/step_2_verify.ipynb
-jupyter notebook notebooks/get_dates/step_3_add_dates.ipynb
-
-# Output: rnw_pages_csv.csv (with dates, ML scores, detailed language info)
-
-# 3. Return to wereldomroep for music extraction
-cd ..
-python assets/extraction/extract_music_references.py
-
-# 4. Run analysis notebooks
-jupyter notebook notebooks/enrichment/analysis_enriched.ipynb
-jupyter notebook notebooks/analysis/cultural_evolution.ipynb
-```
-
-**Use when:** Publication-quality research requiring dates and ML confidence scores.
-
-**Output:** `rnw_pages_csv.csv` (65MB) with:
-- Broadcast dates
-- ML classification confidence scores (96.2% accuracy)
-- Detailed line-level language distributions
-- Text quality metrics
-
-See [RNW_INTEGRATION_GUIDE.md](RNW_INTEGRATION_GUIDE.md) for detailed comparison.
-
----
-
-## 📊 Data Flow
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                    OCR STAGE                            │
-│  kitlv_rnw_pdfs/ → scripts/ocr/ → output_folders/      │
-│                   (226K markdown files)                  │
-└───────────────────────┬─────────────────────────────────┘
-                        │
-              ┌─────────┴─────────┐
-              │                   │
-     ┌────────▼────────┐  ┌──────▼──────────────────┐
-     │  Quick Path     │  │  Full Path              │
-     │  (5 minutes)    │  │  (4-6 hours)            │
-     └────────┬────────┘  └──────┬──────────────────┘
-              │                  │
-     categorize.py        RNW-main notebooks
-              │                  │
-              ▼                  ▼
-  output_categorize.csv   rnw_pages_csv.csv
-  (basic, no dates)       (full: dates, ML, lang)
-              │                  │
-              └──────────┬───────┘
-                         │
-                ┌────────▼────────┐
-                │  MUSIC          │
-                │  EXTRACTION     │
-                │  (LLM-based)    │
-                └────────┬────────┘
-                         │
-                         ▼
-           music_references_enriched.jsonl
-                         │
-                ┌────────▼────────┐
-                │  ANALYSIS       │
-                │  - Discogs      │
-                │  - Cultural evo │
-                │  - Bayesian     │
-                └─────────────────┘
+cp .env.example .env  # Add your API keys
 ```
 
 ---
 
-## 🔑 Key Scripts
+## Usage
 
-### OCR Pipeline (`scripts/ocr/`)
+### Full Pipeline
 
-**`run_parser_simple.py`**
-- Converts PDF pages to markdown using Infinity-Parser-7B (Qwen2.5-VL)
-- Processes at 200 DPI, outputs one `.md` file per page
-- Requires GPU with 16GB+ VRAM
+```bash
+# 1. OCR: PDF → Markdown (GPU required)
+bash scripts/ocr/process_pdfs.sh
 
-**`process_pdfs.sh`**
-- Wrapper script with resume logic
-- Automatically skips already-processed PDFs
-- Logs progress to `output_folders/processing.log`
+# 2. Rule-based classification
+python scripts/enrichment/categorize.py
+# → output_categorize.csv (8 document types + language)
 
-### Enrichment (`scripts/enrichment/`)
+# 3. ML classification (optional, for undefined pages)
+python scripts/enrichment/ml_classify.py --all
+# → output_classification.csv (96.2% accuracy)
 
-**`categorize.py`**
-- Rule-based classification into 8 document types:
-  - `avond_draaiboek`, `draaiboek`, `dagrapport`, `technische_dienst`
-  - `muziek_programma`, `nieuws`, `rubriek`, `undefined`
-- Language detection: nl/en/id/es using `py3langid`
-- Fuzzy regex (1 Levenshtein edit distance tolerance)
-- Parallel processing (CPU-1 workers)
-- Output: `output_categorize.csv`
+# 4. Extract music references
+python scripts/extraction/extract_music_references.py
+# → data/extraction/music_references_enriched.jsonl
 
-**`sample_pages.py`**
-- Stratified sampling of "undefined" pages for manual review
-- Proportional allocation by year-month period
-- Extracts page images at 150 DPI
-- Output: `sampled_pages_400_undefined/` + JSON metadata
-
-### Music Extraction (`assets/extraction/`)
-
-**`extract_music_references.py`**
-- Scans for MUZIEKPROGRAMMA sections in broadcast logs
-- Uses SURF LLM (text-only) to extract structured music metadata:
-  - Title, composers, artists
-  - Record label, catalog number, W.O. archive number
-  - Broadcast time
-- Fuzzy regex with 2-character tolerance
-- Async processing: 2 concurrent requests, 1s delay
-- Output: `music_references_enriched.jsonl`
-
-**Runtime:** ~7 hours for 50K pages
-
-### Evaluation (`scripts/evaluation/`)
-
-**`evaluate_transcriptions.py`**
-- Computes OCR error rates: Word Error Rate (WER), Character Error Rate (CER)
-- Compares OCR output against gold standard transcriptions
-- Output: `ocr_evaluation_results.json`
-
-**`select_ocr_evaluation_sample.py`**
-- Samples 50 pages for manual transcription
-- Stratified by document type and year
-- Output: `ocr_evaluation_sample/`
-
-**`prepare_ocr_comparison.py`**
-- Generates side-by-side OCR vs. gold standard comparisons
-- Output: `ocr_evaluation_comparison/`
-
-See [OCR_EVALUATION_README.md](OCR_EVALUATION_README.md) for methodology.
+# 5. Analysis
+jupyter notebook notebooks/
+```
 
 ---
 
-## 📁 Data Files
+## Repository Structure
 
-### Source Data (gitignored)
-- **`kitlv_rnw_pdfs/`** — Raw PDF scans from KITLV archive (~50GB)
-- **`output_folders/`** — OCR output: 226K markdown files (~9GB)
+```
+wereldomroep/
+├── scripts/
+│   ├── ocr/                    # PDF → Markdown (Infinity-Parser-7B)
+│   ├── enrichment/             # Classification, ML, sampling
+│   ├── extraction/             # Music metadata extraction
+│   ├── publication/            # Dataset release
+│   └── utils/                  # Helper scripts
+├── data/
+│   ├── extraction/             # Music references (gitignored)
+│   ├── ml_features/            # ML training features (gitignored)
+│   ├── training/               # ML training annotations
+│   └── publication/            # Dataset examples
+├── evaluation/
+│   ├── ocr/                    # OCR quality evaluation
+│   └── extraction/             # Music extraction evaluation
+├── notebooks/                  # Analysis notebooks
+└── figures/                    # Publication figures
+```
 
-### Enriched Data
-- **`output_categorize.csv`** (8.5MB) — Quick enrichment: document type + language
-- **`rnw_pages_csv.csv`** (65MB) — Full enrichment from RNW-main:
-  - Broadcast dates extracted
-  - ML classification with confidence scores
-  - Line-level weighted language distributions
+---
+
+## Key Scripts
+
+### OCR ([scripts/ocr/](scripts/ocr/))
+- **`run_parser_simple.py`** — PDF → Markdown via Infinity-Parser-7B (Qwen2.5-VL, 200 DPI)
+- **`process_pdfs.sh`** — Batch wrapper with resume logic
+
+### Enrichment ([scripts/enrichment/](scripts/enrichment/))
+- **`categorize.py`** — Rule-based classification into 8 types + language detection (nl/en/id/es)
+- **`ml_classify.py`** — ML classification (ComplementNB + LogisticRegression, 96.2% accuracy)
+- **`sample_pages.py`** — Stratified sampling for manual review
+
+### Music Extraction ([scripts/extraction/](scripts/extraction/))
+- **`extract_music_references.py`** — LLM-based extraction (title, artists, composers, labels)
+- **`discogs_enrichment.py`** — Discogs API matching and genre enrichment
+- **`normalise.py`** — Artist/title normalization
+- **`extract_page_dates.py`** — Broadcast date extraction
+
+---
+
+## Data Flow
+
+```
+kitlv_rnw_pdfs/              → Raw PDF scans (32GB, gitignored)
+    ↓ run_parser_simple.py
+output_folders/              → 226K markdown files (1.2GB, gitignored)
+    ↓ categorize.py
+output_categorize.csv        → 8 document types + language
+    ↓ ml_classify.py (optional)
+output_classification.csv    → ML classifications
+    ↓ extract_music_references.py
+data/extraction/*.jsonl      → Music metadata (52MB, gitignored)
+    ↓ notebooks/
+figures/                     → Publication figures
+```
+
+---
+
+## Outputs
+
+### Classification
+- **`output_categorize.csv`** (8.5MB) — Document types + language
+- **`output_classification.csv`** — ML-classified undefined pages
 
 ### Music Data
-- **`music_references_enriched.jsonl`** — ~72K music references with metadata
-
-### Samples
-- **`sampled_pages_400_undefined/`** — 400 undefined pages for manual review
-- **`archive/`** — Old samples (not in active use)
+- **`music_references_enriched.jsonl`** (~72K records) — Extracted music metadata
+- **`artist_canonical.csv`**, **`title_canonical.csv`** — Normalized names
+- **`artist_stats.csv`**, **`title_stats.csv`** — Usage statistics
 
 ### Evaluation
-- **`evaluation/ocr/`** — OCR quality evaluation
-- **`ocr_evaluation_results.json`** — WER/CER metrics
+- **`evaluation/ocr/results.json`** — WER/CER metrics against gold standard
+- **`evaluation/extraction/`** — Extraction quality annotations
 
 ---
 
-## 🔗 Related Repositories
+## Document Types
 
-### RNW-main (Git Submodule)
-**Source:** [Herbje/RNW on GitHub](https://github.com/Herbje/RNW)
+**8 categories from regex classification:**
+1. **`draaiboek`** — Broadcast schedule
+2. **`centraal_draaiboek`** — Central broadcast schedule
+3. **`dagrapport`** — Daily report
+4. **`technische_dienst`** — Technical service report
+5. **`muziek_programma`** — Music program
+6. **`nieuws`** — News bulletin
+7. **`rubriek`** — Program section
+8. **`undefined`** — Unclassified (requires ML)
 
-Student project providing:
-- Date extraction from dagrapport pages
-- ML classification (96.2% accuracy)
-- Text analysis: type-token ratio, word frequency
-
-**Integration:** Use RNW-main for foundational enrichment, wereldomroep for domain-specific features.
-
-### rnw-radio-flow
-**Location:** `/home/melvin/projects/rnw-radio-flow/`
-
-Event-flow analysis pipeline using embedding-based novelty detection (Wevers et al. 2021 methodology).
-
-**Status:** Infrastructure complete, stage implementations pending.
+**Languages detected:** Dutch (nl), English (en), Indonesian (id), Spanish (es)
 
 ---
 
-## 🔧 Environment
+## Analysis Notebooks
+
+- **`enrichment/analysis_enriched.ipynb`** — Discogs metadata analysis (genres, styles, geography)
+- **`analysis/cultural_evolution.ipynb`** — 5 cultural metrics:
+  1. Adoption speed (release-to-broadcast lag)
+  2. Playlist diversity (Shannon entropy)
+  3. Song lifespan
+  4. Repertoire turnover
+  5. Style succession (Rock & Roll vs. Swing)
+- **`corpus/corpus_characterisation.ipynb`** — OCR quality, page distributions, temporal coverage
+
+---
+
+## Environment
 
 ### API Keys (`.env`)
 ```bash
@@ -292,99 +169,41 @@ DEFAULT_PROVIDER=surf  # or "uva"
 ```
 
 ### Dependencies
-- Core: `py3langid`, `tqdm`, `multiprocess`, `regex`, `pandas`, `numpy`, `scipy`
-- OCR: `pdf2image`, `transformers`, `torch`
-- Music: `discogs-client`
-- ML (RNW-main): `sklearn`, `spacy` (with `nl_core_news_md`)
+- **Core:** `py3langid`, `tqdm`, `multiprocess`, `regex`, `pandas`, `numpy`
+- **OCR:** `pdf2image`, `transformers`, `torch`, `Qwen2.5-VL`
+- **ML:** `scikit-learn`, `PyPDF2`
+- **Music:** `discogs-client`, `httpx`
 
 ---
 
-## 📖 Documentation
+## Documentation
 
-- **[CLAUDE.md](CLAUDE.md)** — Context for Claude Code (AI assistant)
-- **[RNW_INTEGRATION_GUIDE.md](RNW_INTEGRATION_GUIDE.md)** — How to use RNW-main with wereldomroep
-- **[REPO_OVERVIEW.md](REPO_OVERVIEW.md)** — Complete repository analysis
-- **[RESTRUCTURING_PLAN.md](RESTRUCTURING_PLAN.md)** — Restructuring roadmap (historical)
-- **[OCR_EVALUATION_README.md](OCR_EVALUATION_README.md)** — OCR quality methodology
+- **[CLAUDE.md](CLAUDE.md)** — AI assistant context and pipeline guide
+- **[abstract.md](abstract.md)** — Publication abstract
+- **[rnw_data_paper.tex](rnw_data_paper.tex)** — LaTeX data paper
 
 ---
 
-## 📝 Analysis Notebooks
+## Related Repositories
 
-### Enrichment
-**`notebooks/enrichment/analysis_enriched.ipynb`**
-- Loads `music_references_enriched.jsonl` (72K records)
-- Discogs metadata analysis
-- Genre/style/geographic origin analysis
-- Broadcast records and match rates by year
-
-### Analysis
-**`notebooks/analysis/cultural_evolution.ipynb`**
-- 5 cultural evolution metrics:
-  1. **Adoption speed** — Release-to-broadcast lag, by repertoire origin
-  2. **Playlist diversity** — Shannon entropy (homogenization over time)
-  3. **Song lifespan** — Years in active rotation
-  4. **Repertoire turnover** — Annual churn rate
-  5. **Style succession** — Rock & Roll vs. Swing displacement
-
-**`notebooks/analysis/bayesian_analysis.ipynb`**
-- Probabilistic modeling of cultural trends
-
-**`notebooks/analysis/bayesian_regression.ipynb`**
-- Regression models for temporal patterns
-
-### Corpus
-**`notebooks/corpus/corpus_characterisation.ipynb`**
-- OCR quality assessment
-- Page type distributions
-- Temporal coverage analysis
+- **[rnw-radio-flow](../rnw-radio-flow/)** — Event-flow analysis (embedding-based novelty detection)
 
 ---
 
-## 🧪 Testing & Validation
+## Citation
 
-### OCR Quality
-- 50-page gold standard sample
-- WER and CER computed against manual transcriptions
-- See `evaluation/ocr/` and [OCR_EVALUATION_README.md](OCR_EVALUATION_README.md)
-
-### Classification Accuracy
-- RNW-main ML classifier: **96.2% accuracy**
-- Quick classifier (`categorize.py`): ~93% accuracy (estimated)
-- Test set from manually annotated documents
+If you use this pipeline, please cite:
+- KITLV archive: *Radiouitzendingen Radio Nederland Wereldomroep (RNW), 1950-1966*
 
 ---
 
-## 🤝 Contributing
+## Acknowledgments
 
-This is a research project. For questions or collaboration:
-- Open an issue
-- Contact: Melvin Wevers (University of Amsterdam, ACHL)
-
----
-
-## 📚 Citation
-
-If you use this pipeline in your research, please cite:
-- KITLV archive: *Radiouitzendingen Radio Nederland Wereldomroep (RNW), 1950-1966, 1969*
-- RNW-main: [Herbje/RNW on GitHub](https://github.com/Herbje/RNW)
-
----
-
-## 📄 License
-
-[Add license information]
-
----
-
-## 🎉 Acknowledgments
-
-- **KITLV** for digitizing and providing the broadcast archives
-- **RNW-main contributors** (Herbje et al.) for categorization and ML classification
+- **KITLV** for digitizing the broadcast archives
 - **Infinity-Parser** for OCR capabilities
 - **SURF/UVA** for LLM API access
 
 ---
 
-**Last updated:** 2026-05-11
-**Repository status:** Production-ready for enrichment, analysis notebooks in active development
+**Last updated:** 2026-05-20
+**Status:** Production-ready
