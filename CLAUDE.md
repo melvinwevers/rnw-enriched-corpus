@@ -64,7 +64,6 @@ wereldomroep/
 ├── scripts/
 │   ├── ocr/              # OCR pipeline
 │   ├── enrichment/       # Data enrichment
-│   ├── evaluation/       # OCR quality evaluation
 │   └── utils/            # Utility scripts
 ├── notebooks/
 │   ├── enrichment/       # Discogs enrichment analysis
@@ -72,7 +71,9 @@ wereldomroep/
 │   └── corpus/           # Corpus characterization
 ├── assets/
 │   └── extraction/       # Music reference extraction (symlink)
-├── evaluation/           # OCR evaluation data
+├── evaluation/           # Evaluation suites
+│   ├── ocr/              # OCR quality evaluation (scripts, samples, results)
+│   └── extraction/       # Music extraction evaluation
 ├── figures/              # Publication figures
 ├── RNW-main/             # Student project (git submodule)
 └── archive/              # Archived samples
@@ -97,10 +98,15 @@ wereldomroep/
   - Extracts title, composers, artists, label, catalog numbers
   - Output: `music_references_enriched.jsonl`
 
-### Evaluation (`scripts/evaluation/`)
+### OCR Evaluation (`evaluation/ocr/scripts/`)
 - **`evaluate_transcriptions.py`** ✅ — Compute OCR error rates (WER, CER)
 - **`select_ocr_evaluation_sample.py`** ✅ — Sample pages for OCR evaluation
 - **`prepare_ocr_comparison.py`** ✅ — Generate side-by-side comparisons
+
+### Music Extraction Evaluation (`evaluation/extraction/scripts/`)
+- **`sample_extraction.py`** ✅ — Stratified sampling for extraction quality evaluation
+- **`sample_matching.py`** ✅ — Stratified sampling for Discogs matching evaluation
+- **`calculate_metrics.py`** ✅ — Compute evaluation metrics from annotations
 
 ### Utilities (`scripts/utils/`)
 - **`patch_cultural_evolution.py`** — Inject cultural evolution cells into notebooks
@@ -124,8 +130,14 @@ wereldomroep/
 - **`archive/`** — Old samples (archived, not in active use)
 
 ### Evaluation
-- **`evaluation/`** — OCR quality evaluation against gold standard
-- **`ocr_evaluation_results.json`** — Error rates (WER, CER)
+- **`evaluation/ocr/`** — OCR quality evaluation against gold standard
+  - `results.json` — Error rates (WER, CER)
+  - `sample/` — 50 sampled pages (symlinks)
+  - `comparison/` — OCR vs manual transcriptions
+  - `goldstandard/` — Gold standard transcriptions
+- **`evaluation/extraction/`** — Music extraction quality evaluation
+  - `extraction_sample_annotated.csv` — Annotated extraction quality
+  - Annotation guides and interactive tools
 
 ## Analysis Notebooks
 

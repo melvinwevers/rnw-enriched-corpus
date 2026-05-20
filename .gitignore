@@ -5,6 +5,7 @@ __pycache__/
 *.so
 .Python
 .venv/
+.venv-notebooks/
 venv/
 env/
 ENV/
@@ -24,6 +25,8 @@ ocr_evaluation_sample/
 ocr_evaluation_comparison/
 ocr-goldstandard/
 archive/
+data/ml_features/
+data/publication/test/
 
 # Large data files
 *.csv

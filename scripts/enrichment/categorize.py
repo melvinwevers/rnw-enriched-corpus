@@ -28,10 +28,8 @@ from py3langid.langid import MODEL_FILE, LanguageIdentifier
 # ---------------------------------------------------------------------------
 # Configuration  -- change these two paths as needed
 # ---------------------------------------------------------------------------
-PATH_TO_DATA = Path("/home/melvin/projects/INF-MLLM/Infinity-Parser/output_folders")
-OUTPUT_CSV = Path(
-    "/home/melvin/projects/INF-MLLM/Infinity-Parser/output_categorize.csv"
-)
+PATH_TO_DATA = Path("/home/melvin/projects/wereldomroep/output_folders")
+OUTPUT_CSV = Path("/home/melvin/projects/wereldomroep/output_categorize.csv")
 
 CPU_WORKERS = mp.cpu_count() - 1  # number of parallel worker processes
 
@@ -63,55 +61,62 @@ def clean_text(text: str) -> str:
 
 # ---------------------------------------------------------------------------
 # Category determination  (rule-based, regex with fuzzy matching)
-# errors_allowed=1 means up to 1 substitution / insertion / deletion is OK
+# Updated to match RNW-main logic exactly:
+#   errors_allowed_s = 2 for short patterns (DRAAIBOEK, Rubriek, etc.)
+#   errors_allowed_l = 3 for long patterns (RADIO NEDERLAND WERELDOMROEP, etc.)
 # ---------------------------------------------------------------------------
-errors_allowed = str(1)
+errors_allowed_s = str(2)  # Short patterns
+errors_allowed_l = str(3)  # Long patterns
 
 radio_start = regex.compile(
-    r"(RADIO NEDERLAND( | - |\n)WERELDOMROEP){e<=" + errors_allowed + "}"
+    r"(RADIO NEDERLAND( | - |\n)WERELDOMROEP){e<=" + errors_allowed_l + "}"
 )
 radio = regex.compile(
-    r"(RADIO NEDERLAND( | - |\n)WERELDOMROEP){e<=" + errors_allowed + "}"
+    r"(RADIO NEDERLAND( | - |\n)WERELDOMROEP){e<=" + errors_allowed_l + "}"
 )
 dagrapport = regex.compile(
-    r"(DAGRAPPORT VAN DE OMROEPER|RAPPORT VAN DE UITZENDING){e<=" + errors_allowed + "}"
+    r"(DAGRAPPORT((\n|\s)*)?VAN DE OMROEPER|RAPPORT((\n|\s)*)?VAN DE UITZENDING){e<=" + errors_allowed_l + "}"
 )
 technische_dienst = regex.compile(
-    r"(RADIO NEDERLAND(\n)*DAGRAPPORT STUDIODIENST(\n)*TECHNISCHE DIENST){e<="
-    + errors_allowed
-    + "}"
+    r"(((RADIO NEDERLAND|RADIO NEDERLAND WERELDOMROEP)(\n)*)?DAGRAPPORT STUDIODIENST){e<=" + errors_allowed_l + "}"
 )
-avond_draaiboek = regex.compile(
-    r"(AVOND(.|\n)*CENTRAAL DRAAIBOEK){e<=" + errors_allowed + "}"
+centraal_draaiboek = regex.compile(
+    r"(CENTRAAL DRAAIBOEK){e<=" + errors_allowed_s + "}"
 )
-draaiboek = regex.compile(r"(DRAAIBOEK){e<=" + errors_allowed + "}")
+draaiboek = regex.compile(r"(DRAAIBOEK){e<=" + errors_allowed_s + "}")
 muziek_programma = regex.compile(
-    r"(MUZIEK-GRAMMOFOONPLATEN- PROGRAMMA|MUZIEKPROGRAMMA){e<=" + errors_allowed + "}"
+    r"(MUZIEK-GRAMMOFOONPLATEN- PROGRAMMA|MUZIEKPROGRAMMA){e<=" + errors_allowed_l + "}"
 )
-nieuws = regex.compile(r"(Nieuws in het ){e<=" + errors_allowed + "}")
-rubriek = regex.compile(r"(Rubriek:|RUBRIEK:){e<=" + errors_allowed + "}")
+nieuws = regex.compile(
+    r"(Nieuws in het |Indonesisch bulletin ){e<=" + errors_allowed_s + "}", flags=regex.IGNORECASE
+)
+rubriek = regex.compile(
+    r"(Rubriek:){e<=" + errors_allowed_s + "}", flags=regex.IGNORECASE
+)
 
 
 def get_category(text: str) -> str:
     """
     Determines the category of a given text based on regex patterns with fuzzy matching.
-    The categories are:
-    - "avond_draaiboek": if it contains a radio start and an evening draaiboek pattern
+    Updated to match RNW-main logic exactly.
+
+    The categories are (in priority order):
+    - "centraal_draaiboek": if it contains a centraal draaiboek pattern (NO radio_start required!)
     - "draaiboek": if it contains a radio start and a draaiboek pattern
-    - "dagrapport": if it contains a radio start and a dagrapport pattern, or if it matches the technische dienst pattern
+    - "dagrapport": if it contains a dagrapport pattern, or if it matches the technische dienst pattern
     - "muziek_programma": if it contains a muziek programma pattern and a radio pattern
     - "nieuws": if it contains a nieuws pattern
     - "rubriek": if it contains a rubriek pattern
     - "undefined": if it does not match any of the above patterns
+
     Returns the category as a string.
     """
-    if bool(radio_start.match(text)) and bool(avond_draaiboek.search(text)):
-        return "avond_draaiboek"
+    # IMPORTANT: centraal_draaiboek is checked FIRST and does NOT require radio_start!
+    if bool(centraal_draaiboek.search(text)):
+        return "centraal_draaiboek"
     elif bool(radio_start.match(text)) and bool(draaiboek.search(text)):
         return "draaiboek"
-    elif (bool(radio_start.match(text)) and bool(dagrapport.search(text))) or bool(
-        technische_dienst.match(text)
-    ):
+    elif bool(dagrapport.search(text)) or bool(technische_dienst.match(text)):
         return "dagrapport"
     elif bool(muziek_programma.match(text)) and bool(radio.search(text)):
         return "muziek_programma"

@@ -1,0 +1,172 @@
+%% Short data paper template
+%% Created by Simon Hengchen and Nilo Pedrazzini for the Journal of Open Humanities Data (https://openhumanitiesdata.metajnl.com)
+
+\documentclass{article}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{johd}
+
+\title{An Enriched Dataset of Radio Nederland Wereldomroep Broadcast Documentation (1950--1966)}
+
+\author{[Author Name]$^{a}$$^{*}$, [Author Name]$^{b}$, etc.$^{a}$ \\
+        \small $^{a}$[Department, University, City, Country] \\
+        \small $^{b}$[Department, University, City, Country] \\\\
+        \small $^{*}$Corresponding author: [name]; \tt{[email.address]} \\
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent{Data paper}
+
+\begin{abstract}
+\noindent This paper describes an enriched dataset of 226,359 pages from Radio Nederland Wereldomroep (RNW) broadcast archives spanning 1950--1966. The dataset comprises OCR-processed broadcast documentation transcribed using vision-language models, classified into six document types (broadcast scripts, daily reports, music programs, news, program sections, central scripts), and enriched with broadcast dates and language identification across four languages (Dutch, English, Indonesian, Spanish). The data includes raw markdown transcriptions, document type classifications, temporal metadata, and line-level language distributions. This openly licensed dataset enables computational analysis of Cold War-era international broadcasting, multilingual radio programming, and historical music distribution patterns.
+\end{abstract}
+
+\noindent\keywords{radio broadcasting history; optical character recognition; document classification; multilingual corpora, music linking}\\
+
+\noindent\authorroles{[To be completed using CRediT taxonomy: \url{https://credit.niso.org/}]}\\
+
+\section{Overview}
+
+\paragraph{Repository location} The dataset is deposited in Zenodo at: [DOI to be assigned upon deposition]
+
+\paragraph{Context} This dataset was created as part of research into Radio Nederland Wereldomroep (RNW), the Dutch international broadcasting service that operated from 1947 to 2012. The source materials originate from the KITLV (Royal Netherlands Institute of Southeast Asian and Caribbean Studies) archives and document the period 1950--1966, covering RNW's expansion during the decolonization era when broadcasts targeted audiences in Indonesia, South America, and other regions.
+
+The dataset enables digital and computational humanities research on several topics: (1) the evolution of international broadcasting strategies during the Cold War; (2) multilingual programming and language policy in postcolonial contexts; (3) music selection and cultural diplomacy; and (4) the development of broadcast infrastructure and practices in the 1950s--1960s.
+
+\section{Method}
+
+\paragraph{Steps} The dataset was produced through a multi-stage enrichment pipeline:
+
+\begin{enumerate}
+\item[1.] \textbf{Digitization}: Source PDFs from KITLV archives containing scanned broadcast documentation were obtained from xxx.
+
+\item[2.] \textbf{OCR Processing}: PDFs were converted to markdown format using Infinity-Parser-7B, a vision-language model based on Qwen2.5-VL-7B-Instruct. [ADD LINK] Documents were processed at 200 DPI resolution with GPU acceleration. The OCR pipeline was trained to preserve document structure including tables, headings, and formatting. This yielded 226,359 markdown files organized by year and month, based on the file names of the PDFs.
+
+\item[3.] \textbf{Document Classification}:
+
+\item[4.] \textbf{Language Identification}:
+
+\item[5.] \textbf{Date Extraction}:
+
+\item[6.] \textbf{Line-Level Language Distribution}:
+
+The complete pipeline is implemented in Python and documented in the accompanying GitHub repository with processing scripts, evaluation tools, and Jupyter notebooks for analysis.
+
+\item[7.] \textbf{Music Metadata Extraction}:
+
+\paragraph{Sampling strategy} The dataset encompasses all available pages from KITLV RNW archives for the period 1950--1966, with no sampling applied at the digitization stage. For quality evaluation, stratified random sampling was used to select 50 pages across years for manual transcription and error rate calculation.
+
+\paragraph{Quality control} OCR quality was assessed through manual evaluation of a 50-page sample against gold standard transcriptions. Character Error Rate (CER) and Word Error Rate (WER) were computed:
+
+\begin{itemize}
+\item Overall CER: 3.66\%
+\item Overall WER: 11.5\%
+\item Temporal variation: CER ranges from 0.49\% (1950) to 21.2\% (1956), with 1956 showing degraded source quality
+\end{itemize}
+
+Classification
+
+Language identification
+\section{Dataset Description}
+
+\paragraph{Repository name} Zenodo
+
+\paragraph{Object name} RNW-broadcast-archives-enriched-1950-1966
+
+\paragraph{Format names and versions} The dataset includes:
+\begin{itemize}
+\item CSV (RFC 4180): \texttt{rnw\_pages\_csv.csv} (62 MB) containing 226,359 records with fields: filename, category, date, language (all), language (subset), language distribution (weighted line-level), language distribution (weighted line-level / fraction), language distribution (weighted line-level / subset), language distribution (weighted line-level / subset / fraction)
+\item Markdown (CommonMark): 226,359 OCR transcription files organized in directory structure \texttt{output\_folders/YYYY/MM/YYYY-MMpage\_N.md}
+\item JSON: OCR evaluation results (\texttt{evaluation/ocr/results.json}) with error rates by year; per-page enrichment metadata (\texttt{results/pages/YYYY/MM/*.json})
+\item Python scripts (.py): Processing and evaluation pipelines
+\item Jupyter Notebooks (.ipynb): Analysis and visualization workflows
+\end{itemize}
+
+\paragraph{Creation dates} OCR processing and enrichment: 2024-01--2026-05. Source material dates: 1950-01--1966-12.
+
+\paragraph{Dataset creators} [To be completed with names, roles using CRediT taxonomy, and affiliations]
+
+\paragraph{Language} The dataset content is multilingual (Dutch, English, Indonesian, Spanish). Metadata fields and code are in English.
+
+\paragraph{License} CC0 1.0 Universal (Public Domain Dedication)
+
+\paragraph{Publication date} [To be assigned upon Zenodo deposition]
+
+\section{Reuse Potential}
+
+This dataset offers significant reuse potential across multiple disciplines:
+
+\paragraph{Digital Humanities \& Media Studies}
+\begin{itemize}
+\item Longitudinal analysis of international broadcasting strategies during decolonization
+\item Comparative study of programming across language services
+\item Network analysis of music circulation and cultural diplomacy
+\item Discourse analysis of news framing during Cold War events (Suez Crisis, Hungarian Revolution, Indonesian independence)
+\end{itemize}
+
+\paragraph{Computational Linguistics}
+\begin{itemize}
+\item Multilingual corpus for historical language varieties (1950s Dutch, Indonesian, Spanish)
+\item Code-switching patterns in broadcast contexts
+\item Genre classification and document structure analysis
+\item Named entity recognition benchmarking on historical documents
+\end{itemize}
+
+\paragraph{Music Information Retrieval}
+\begin{itemize}
+\item Historical music programming analysis (composers, performers, labels, catalog numbers)
+\item Cultural evolution modeling of musical preferences across regions
+\item Discography reconstruction through catalog number extraction
+\item Genre and style distribution analysis across broadcast services
+\end{itemize}
+
+\paragraph{Archival Science \& Cultural Heritage}
+\begin{itemize}
+\item OCR benchmarking for historical broadcast documentation
+\item Document type classification methodology for radio archives
+\item Quality assessment frameworks for large-scale digitization projects
+\end{itemize}
+
+\paragraph{Limitations and Barriers}
+
+Researchers should be aware of several limitations:
+
+\begin{enumerate}
+\item[1.] \textbf{OCR Errors}: While overall CER is low (3.66\%), certain years (especially 1956) show higher error rates due to source quality degradation. Table structures are sometimes misrecognized.
+
+\item[2.] \textbf{Temporal Gaps}: Archive coverage is incomplete, with gaps in 1957--1962 and limited material from 1969.
+
+\item[3.] \textbf{Language Detection Ambiguity}: Indonesian/Malay distinction is challenging due to linguistic similarity and historical language policy transitions during this period. Line-level language distributions help address this but may still reflect code-switching and OCR-induced language misclassification.
+
+\item[4.] \textbf{Date Extraction Coverage}: While most documents contain dates, some pages lack clear date information or use ambiguous date formats, resulting in missing or uncertain date values.
+
+\item[5.] \textbf{Metadata Granularity}: While document types, dates, and languages are extracted, detailed metadata (program titles, participants, music catalog numbers) require additional extraction pipelines.
+
+\item[6.] \textbf{Rights and Sensitivity}: Although released under CC0, researchers should exercise caution with materials related to decolonization, as content may reflect colonial-era perspectives.
+\end{enumerate}
+
+\paragraph{Future Enhancements}
+
+
+\section*{Acknowledgements}
+[To be completed with acknowledgements of individuals who assisted with the project]
+
+\section*{Funding Statement}
+[To be completed with funder and grant information, or state: "This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors."]
+
+\section*{Competing Interests}
+[To be completed. If none: "The author(s) has/have no competing interests to declare."]
+
+\bibliographystyle{johd}
+\bibliography{bib}
+
+\section*{AI Declaration}
+Large language models (Claude 3.5 Sonnet, GPT-4) were used to assist with: (1) drafting sections of this manuscript; (2) music metadata extraction from OCR text; and (3) code documentation. OCR processing used the vision-language model Infinity-Parser-7B (Qwen2.5-VL-7B-Instruct). All AI-generated content was reviewed and edited by the authors. The dataset itself consists of primary source materials from 1950--1966 processed through documented computational pipelines.
+
+\section*{Data Availability Statement}
+The complete dataset is available on Zenodo at [DOI]. The processing pipeline, evaluation scripts, and analysis notebooks are available on GitHub at [https://github.com/[username]/wereldomroep] under MIT License. Source PDF files from KITLV archives are not included due to file size (226,359 pages) but may be requested from KITLV.
+
+\end{document}

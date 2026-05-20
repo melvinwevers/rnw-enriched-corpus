@@ -1,0 +1,63 @@
+RADIO NEDERLAND
+AVOND
+BLAD Nr. 1
+WERELDOMROEP
+CENTRAAL DRAAIBOEK
+FRIDAY DAG MAY 11th 1962
+OMROEPER: KHATIB.
+NIEUWS: ANABTAWI
+PLAAT
+AANDUIDING
+PROGRAMMA ONDERDEEL
+TEKST
+TUNE
+EN/OF SPREKER
+17.00
+TUNE (HEAD)
+19.00
+ann. wavelengths
+TUNE (TAIL)
+ann.program,st.c.,ann.:
+0.02
+NEWS
+0.12
+HB 5197
+back ann.,st.c.,ann.: SUR. EL KAHF
+Sh. Ahmad el Saadani
+Baid. BB 99.512/ 513
+6'00"
+back ann.,st.c.,ann.: SUR. EL KAHF
+0.19
+148 561/ 2
+TALK - DUTCH LITTERATURE tect red. I
+by I.el Arabi
+13'20''
+0.32 3/4
+121 670
+back ann.,st.c.,ann.: WALTZ FROM "COPPELIA"
+no. 2 & 3
+Ballet by Leon Délibes
+Promenade Orch. cond.
+Hugo de Groot 4'50"
+DANCE OF THE AUTOMATS
+Leon des Libes 3'45''
+0.
+0.41 3/4
+148 915/2
+back ann.,st. c., ann.:
+TALK - QUESTIONS OF LISTENERS
+by A.Hashim
+6'45''
+0.48 3/4
+134 686/13f
+back ann., st. c., ann.: AL SABR YA RABBI
+Sari Tumburji
+5'20''
+0.53 1/2
+id. /13g
+back ann., st.c., ann.: YA SAMRA
+Sari Tumburji
+3'30"
+0.58
+(H 2557 )
+back ann., st. c., ann.:

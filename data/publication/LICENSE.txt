@@ -1,0 +1,41 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 [Your Name/Institution]
+
+This work is licensed under the Creative Commons Attribution 4.0 International License.
+
+You are free to:
+  - Share: copy and redistribute the material in any medium or format
+  - Adapt: remix, transform, and build upon the material for any purpose, even commercially
+
+Under the following terms:
+  - Attribution: You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.
+
+No additional restrictions: You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+
+Notices:
+You do not have to comply with the license for elements of the material in the public domain or where your use is permitted by an applicable exception or limitation.
+
+No warranties are given. The license may not give you all of the permissions necessary for your intended use. For example, other rights such as publicity, privacy, or moral rights may limit how you use the material.
+
+---
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+---
+
+This dataset contains:
+
+1. OCR-extracted text and metadata from Radio Nederland Wereldomroep archival documents
+   - Source: KITLV Archives, Leiden University
+   - OCR and enrichment processing: [Your Name/Institution]
+
+2. Music metadata enriched from the Discogs database
+   - Discogs data is provided under the Discogs Terms of Use
+   - See: https://www.discogs.com/terms
+
+Citation:
+When using this dataset, please cite:
+
+  [Your Name]. (2026). Radio Nederland Wereldomroep Enriched Corpus (1950-1966)
+  [Data set]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXX

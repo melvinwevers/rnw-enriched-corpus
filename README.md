@@ -6,20 +6,6 @@ This repository provides tools to extract, classify, and enrich historical radio
 
 ---
 
-## 🎯 Project Scope
-
-**Focus:** Data enrichment and preparation for analysis
-- ✅ OCR: PDF → structured markdown
-- ✅ Classification: Document type + language detection
-- ✅ Music extraction: Song metadata with LLM
-- ✅ Integration: Links to RNW-main for dates/ML classification
-
-**Out of scope:** Analysis pipelines moved to separate repositories
-- [rnw-radio-flow](../rnw-radio-flow/) — Event-flow analysis (embedding-based)
-- Cultural evolution analysis — In this repo's notebooks (may move later)
-
----
-
 ## 🗂️ Repository Structure
 
 ```
