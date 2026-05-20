@@ -35,6 +35,9 @@ data/publication/test/
 rnw_pages_csv.csv
 discogs_enrichment.log
 output_categorize.csv
+data/extraction/*.jsonl
+data/extraction/*.json
+data/extraction/*.csv
 
 # IDE
 .vscode/

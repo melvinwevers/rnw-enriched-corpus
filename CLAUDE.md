@@ -28,8 +28,8 @@ python scripts/enrichment/categorize.py
 # Output: output_categorize.csv (8 document types + language)
 
 # 3. Extract music references with Discogs enrichment
-python assets/extraction/extract_music_references.py
-# Output: music_references_enriched.jsonl
+python scripts/extraction/extract_music_references.py
+# Output: data/extraction/music_references_enriched.jsonl
 
 # 4. Full enrichment with RNW-main (dates, ML classification, text metrics)
 cd RNW-main/
@@ -63,14 +63,17 @@ data/enriched/discogs_matches.csv → Discogs metadata [TODO]
 wereldomroep/
 ├── scripts/
 │   ├── ocr/              # OCR pipeline
-│   ├── enrichment/       # Data enrichment
+│   ├── enrichment/       # Data enrichment (categorization, sampling)
+│   ├── extraction/       # Music reference extraction
+│   ├── publication/      # Dataset release scripts
 │   └── utils/            # Utility scripts
+├── data/
+│   ├── extraction/       # Extracted music references and enrichment data
+│   └── publication/      # Dataset release files (examples, codebook)
 ├── notebooks/
 │   ├── enrichment/       # Discogs enrichment analysis
 │   ├── analysis/         # Cultural evolution, Bayesian models
 │   └── corpus/           # Corpus characterization
-├── assets/
-│   └── extraction/       # Music reference extraction (symlink)
 ├── evaluation/           # Evaluation suites
 │   ├── ocr/              # OCR quality evaluation (scripts, samples, results)
 │   └── extraction/       # Music extraction evaluation
@@ -92,11 +95,15 @@ wereldomroep/
   - Output: `output_categorize.csv`
 - **`sample_pages.py`** ✅ — Stratified sampling of "undefined" pages for manual review
 
-### Music Extraction (`assets/extraction/`)
+### Music Extraction (`scripts/extraction/`)
 - **`extract_music_references.py`** ✅ — Extract music references with LLM
   - Scans for MUZIEKPROGRAMMA sections
   - Extracts title, composers, artists, label, catalog numbers
-  - Output: `music_references_enriched.jsonl`
+  - Output: `data/extraction/music_references_enriched.jsonl`
+- **`discogs_enrichment.py`** ✅ — Discogs API matching and enrichment
+- **`normalise.py`** ✅ — Artist name and title normalization
+- **`extract_page_dates.py`** ✅ — Extract broadcast dates from page headers
+- **`extract_centraal_draaiboek_only.py`** — Extract only from Centraal Draaiboek pages
 
 ### OCR Evaluation (`evaluation/ocr/scripts/`)
 - **`evaluate_transcriptions.py`** ✅ — Compute OCR error rates (WER, CER)
