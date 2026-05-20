@@ -31,7 +31,7 @@ import multiprocess as mp
 import numpy as np
 import pandas as pd
 from pdf2image import convert_from_path
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 from scipy.stats import uniform
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -42,22 +42,27 @@ from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import Pipeline
 from tqdm import tqdm
 
-# Suppress PyPDF2 warnings
-logging.getLogger("PyPDF2").setLevel(logging.ERROR)
+# Suppress pypdf warnings
+logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 # ---------------------------------------------------------------------------
-# Configuration
+# Default Configuration
 # ---------------------------------------------------------------------------
-PATH_TO_PDFS = Path("kitlv_rnw_pdfs")
-PATH_TO_MARKDOWN = Path("output_folders")
-ANNOTATION_FILE = Path("data/training/ml_training_annotations.csv")
-FEATURES_DIR = Path("data/ml_features")
-INPUT_CSV = Path("output_categorize.csv")
-OUTPUT_CSV = Path("output_classification.csv")
-MODEL_PATH = Path("data/ml_model.pkl")
+DEFAULT_PATHS = {
+    'pdfs': Path("kitlv_rnw_pdfs"),
+    'markdown': Path("output_folders"),
+    'annotations': Path("data/training/ml_training_annotations.csv"),
+    'features': Path("data/ml_features"),
+    'input_csv': Path("output_categorize.csv"),
+    'output_csv': Path("output_classification.csv"),
+    'model': Path("data/ml_model.pkl"),
+}
 
-CPU_WORKERS = mp.cpu_count() - 1
+DEFAULT_CPU_WORKERS = mp.cpu_count() - 1
 RANDOM_STATE = 507
+
+# Global configuration (set by parse_args)
+CONFIG = {}
 
 
 # ---------------------------------------------------------------------------
@@ -134,30 +139,29 @@ def extract_all_features(force: bool = False):
     """Extract features for all pages and save to JSON files."""
     print("Extracting features from PDF and Markdown files...")
 
-    # Collect all files
+    # Collect all markdown files recursively
     tasks = []
-    for year_dir in sorted(PATH_TO_MARKDOWN.iterdir()):
-        if not year_dir.is_dir():
+    for md_path in sorted(CONFIG['markdown'].rglob("*.md")):
+        filename = md_path.name
+
+        # Derive PDF name from markdown filename
+        # Pattern: {pdfname}page_{N}.md -> {pdfname}.pdf
+        # Example: 1950-01page_1.md -> 1950-01.pdf
+        pdf_name = filename.split('page_')[0] + '.pdf'
+        pdf_path = CONFIG['pdfs'] / pdf_name
+
+        if not pdf_path.exists():
+            logging.debug(f"PDF not found for {filename}: {pdf_path}")
             continue
-        year = year_dir.name
-        for month_dir in sorted(year_dir.iterdir()):
-            if not month_dir.is_dir():
-                continue
-            month = month_dir.name
 
-            for md_path in month_dir.glob("*.md"):
-                filename = md_path.name
-                pdf_name = filename.replace("page_", "").replace(".md", ".pdf")
-                pdf_path = PATH_TO_PDFS / pdf_name
+        # Store features in flat structure mirroring input
+        relative_path = md_path.relative_to(CONFIG['markdown'])
+        output_path = CONFIG['features'] / relative_path.with_suffix('.json')
 
-                if not pdf_path.exists():
-                    continue
+        if not force and output_path.exists():
+            continue
 
-                output_path = FEATURES_DIR / year / month / filename.replace(".md", ".json")
-                if not force and output_path.exists():
-                    continue
-
-                tasks.append((md_path, pdf_path, output_path))
+        tasks.append((md_path, pdf_path, output_path))
 
     if not tasks:
         print("All features already extracted. Use --force to re-extract.")
@@ -166,21 +170,21 @@ def extract_all_features(force: bool = False):
     print(f"Processing {len(tasks)} files...")
 
     # Extract features in parallel
-    with mp.Pool(CPU_WORKERS) as pool:
+    with mp.Pool(CONFIG.get('workers', DEFAULT_CPU_WORKERS)) as pool:
         for filename, features in tqdm(
             pool.imap_unordered(process_file_for_features, tasks), total=len(tasks)
         ):
             if features is None:  # Already processed
                 continue
 
-            # Save to JSON
-            year = filename[:4]
-            month = filename[5:7]
-            output_path = FEATURES_DIR / year / month / filename.replace(".md", ".json")
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            output_path.write_text(json.dumps(features, indent=2))
+            # Find the corresponding output path
+            for md_path, pdf_path, output_path in tasks:
+                if md_path.name == filename:
+                    output_path.parent.mkdir(parents=True, exist_ok=True)
+                    output_path.write_text(json.dumps(features, indent=2))
+                    break
 
-    print(f"✓ Features extracted and saved to {FEATURES_DIR}")
+    print(f"✓ Features extracted and saved to {CONFIG['features']}")
 
 
 # ---------------------------------------------------------------------------
@@ -199,8 +203,12 @@ class TwoStageTransformer(BaseEstimator, TransformerMixin):
 
     def __init__(self, nb_pipeline=None, markdown_dir=None, features_dir=None):
         self.nb_pipeline = nb_pipeline
-        self.markdown_dir = Path(markdown_dir) if markdown_dir else PATH_TO_MARKDOWN
-        self.features_dir = Path(features_dir) if features_dir else FEATURES_DIR
+        self.markdown_dir = Path(markdown_dir) if markdown_dir else CONFIG.get('markdown', DEFAULT_PATHS['markdown'])
+        self.features_dir = Path(features_dir) if features_dir else CONFIG.get('features', DEFAULT_PATHS['features'])
+        # Build index of markdown files for fast lookup
+        self._md_file_index = {}
+        for md_path in self.markdown_dir.rglob("*.md"):
+            self._md_file_index[md_path.name] = md_path
 
     def fit(self, X, y=None):
         """Fit the NB pipeline on training data."""
@@ -227,11 +235,12 @@ class TwoStageTransformer(BaseEstimator, TransformerMixin):
 
     def _load_text(self, filename: str) -> str:
         """Load and clean markdown text."""
-        year = filename[:4]
-        month = filename[5:7]
-        md_path = self.markdown_dir / year / month / filename
-
         try:
+            md_path = self._md_file_index.get(filename)
+            if not md_path or not md_path.exists():
+                logging.warning(f"Markdown file not found: {filename}")
+                return ""
+
             text = md_path.read_text(encoding="utf-8", errors="replace")
             # Clean markdown wrapper
             lines = text.splitlines(True)
@@ -246,11 +255,20 @@ class TwoStageTransformer(BaseEstimator, TransformerMixin):
 
     def _load_metadata(self, filename: str) -> np.ndarray:
         """Load metadata features from JSON: [width, height, num_words]."""
-        year = filename[:4]
-        month = filename[5:7]
-        json_path = self.features_dir / year / month / filename.replace(".md", ".json")
-
         try:
+            # Find JSON file in features directory
+            md_path = self._md_file_index.get(filename)
+            if not md_path:
+                logging.warning(f"Cannot find metadata for unknown file: {filename}")
+                return np.array([0, 0, 0])
+
+            relative_path = md_path.relative_to(self.markdown_dir)
+            json_path = self.features_dir / relative_path.with_suffix('.json')
+
+            if not json_path.exists():
+                logging.warning(f"Feature file not found: {json_path}")
+                return np.array([0, 0, 0])
+
             data = json.loads(json_path.read_text())
             return np.array([data["width"], data["height"], data["num_words"]])
         except Exception as e:
@@ -268,13 +286,13 @@ def train_classifier(optimize: bool = False):
     print("Training ML classifier...")
 
     # Load training data
-    if not ANNOTATION_FILE.exists():
+    if not CONFIG['annotations'].exists():
         raise FileNotFoundError(
-            f"Training data not found: {ANNOTATION_FILE}\n"
+            f"Training data not found: {CONFIG['annotations']}\n"
             f"Ensure RNW-main submodule is present or provide manual annotations."
         )
 
-    df = pd.read_csv(ANNOTATION_FILE)
+    df = pd.read_csv(CONFIG['annotations'])
     df = df[["file_ID", "document_type"]].dropna()
 
     # Map labels: 1=draaiboek, 2=rubriek, 3=nieuws
@@ -322,7 +340,7 @@ def train_classifier(optimize: bool = False):
             n_iter=100,
             cv=5,
             random_state=RANDOM_STATE,
-            n_jobs=CPU_WORKERS,
+            n_jobs=CONFIG.get('workers', DEFAULT_CPU_WORKERS),
             verbose=2,
         )
         search.fit(X_train, y_train)
@@ -342,11 +360,11 @@ def train_classifier(optimize: bool = False):
     print(classification_report(y_test, y_pred, target_names=["draaiboek", "nieuws", "rubriek"]))
 
     # Save model
-    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(MODEL_PATH, "wb") as f:
+    CONFIG['model'].parent.mkdir(parents=True, exist_ok=True)
+    with open(CONFIG['model'], "wb") as f:
         pickle.dump(full_pipeline, f)
 
-    print(f"\n✓ Model saved to {MODEL_PATH}")
+    print(f"\n✓ Model saved to {CONFIG['model']}")
 
 
 # ---------------------------------------------------------------------------
@@ -359,16 +377,16 @@ def classify_pages():
     print("Classifying undefined pages...")
 
     # Load model
-    if not MODEL_PATH.exists():
+    if not CONFIG['model'].exists():
         raise FileNotFoundError(
-            f"Model not found: {MODEL_PATH}\nRun with --train first."
+            f"Model not found: {CONFIG['model']}\nRun with --train first."
         )
 
-    with open(MODEL_PATH, "rb") as f:
+    with open(CONFIG['model'], "rb") as f:
         model = pickle.load(f)
 
     # Load input CSV
-    df = pd.read_csv(INPUT_CSV)
+    df = pd.read_csv(CONFIG['input_csv'])
     undefined = df[df["category"] == "undefined"].copy()
 
     print(f"Found {len(undefined)} undefined pages to classify")
@@ -393,13 +411,13 @@ def classify_pages():
     df_classified.loc[df["category"] == "undefined", "classification_method"] = "ml"
 
     # Save
-    df_classified.to_csv(OUTPUT_CSV, index=False)
+    df_classified.to_csv(CONFIG['output_csv'], index=False)
 
     print("\n" + "=" * 60)
     print("Classification Results:")
     print("=" * 60)
-    print(predictions)
-    print(f"\n✓ Results saved to {OUTPUT_CSV}")
+    print(pd.Series(predictions).value_counts().to_dict())
+    print(f"\n✓ Results saved to {CONFIG['output_csv']}")
 
 
 # ---------------------------------------------------------------------------
@@ -408,12 +426,23 @@ def classify_pages():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ML Classification for RNW Pages")
+    global CONFIG
+
+    parser = argparse.ArgumentParser(
+        description="ML Classification for RNW Pages",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__
+    )
+
+    # Actions
     parser.add_argument(
         "--extract-features", action="store_true", help="Extract features from PDF/MD files"
     )
     parser.add_argument("--train", action="store_true", help="Train the classifier")
     parser.add_argument("--classify", action="store_true", help="Classify undefined pages")
+    parser.add_argument("--all", action="store_true", help="Run all steps (extract, train, classify)")
+
+    # Options
     parser.add_argument(
         "--optimize",
         action="store_true",
@@ -422,9 +451,39 @@ def main():
     parser.add_argument(
         "--force", action="store_true", help="Force re-extraction of features"
     )
-    parser.add_argument("--all", action="store_true", help="Run all steps (extract, train, classify)")
+
+    # Paths
+    parser.add_argument("--pdfs", type=Path, default=DEFAULT_PATHS['pdfs'],
+                        help=f"PDF directory (default: {DEFAULT_PATHS['pdfs']})")
+    parser.add_argument("--markdown", type=Path, default=DEFAULT_PATHS['markdown'],
+                        help=f"Markdown directory (default: {DEFAULT_PATHS['markdown']})")
+    parser.add_argument("--annotations", type=Path, default=DEFAULT_PATHS['annotations'],
+                        help=f"Training annotations CSV (default: {DEFAULT_PATHS['annotations']})")
+    parser.add_argument("--features", type=Path, default=DEFAULT_PATHS['features'],
+                        help=f"Features directory (default: {DEFAULT_PATHS['features']})")
+    parser.add_argument("--input-csv", type=Path, default=DEFAULT_PATHS['input_csv'],
+                        help=f"Input CSV from categorize.py (default: {DEFAULT_PATHS['input_csv']})")
+    parser.add_argument("--output-csv", type=Path, default=DEFAULT_PATHS['output_csv'],
+                        help=f"Output classification CSV (default: {DEFAULT_PATHS['output_csv']})")
+    parser.add_argument("--model", type=Path, default=DEFAULT_PATHS['model'],
+                        help=f"Model file path (default: {DEFAULT_PATHS['model']})")
+
+    parser.add_argument("--workers", type=int, default=DEFAULT_CPU_WORKERS,
+                        help=f"Number of worker processes (default: {DEFAULT_CPU_WORKERS})")
 
     args = parser.parse_args()
+
+    # Set global config
+    CONFIG = {
+        'pdfs': args.pdfs,
+        'markdown': args.markdown,
+        'annotations': args.annotations,
+        'features': args.features,
+        'input_csv': args.input_csv,
+        'output_csv': args.output_csv,
+        'model': args.model,
+        'workers': args.workers,
+    }
 
     if args.all:
         extract_all_features(force=args.force)

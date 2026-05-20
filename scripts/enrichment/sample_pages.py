@@ -1,27 +1,60 @@
 #!/usr/bin/env python3
 """
-Stratified sampling for selecting 400 undefined pages from OCR-extracted PDF pages.
+Stratified Sampling for RNW Undefined Pages
+
+Selects a representative sample of pages classified as 'undefined' by categorize.py.
 
 Strategy:
-- Read output_categorize.csv (produced by categorize.py) and filter to 'undefined' pages
-- Cross-reference with files actually present in output_folders
 - Proportional allocation by period (year-month)
 - Within each period, sample evenly from early/middle/late sections
-- Copy sampled markdown files and extract corresponding page images from PDFs
+- Copies markdown files and extracts corresponding page images from PDFs
+
+Usage:
+  python scripts/enrichment/sample_pages.py --input output_categorize.csv --output sampled_pages_400/
+  python scripts/enrichment/sample_pages.py --samples 200  # Custom sample size
 """
 
-import os
-import re
+import argparse
 import csv
-import random
 import json
+import logging
+import random
+import re
 import shutil
+import sys
+from pathlib import Path
+from typing import Dict, List
+
 from pdf2image import convert_from_path
+from tqdm import tqdm
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler(sys.stdout),
+        logging.FileHandler('sample_pages.log', encoding='utf-8')
+    ]
+)
+logger = logging.getLogger(__name__)
 
 
-def get_undefined_pages(output_folder, csv_path):
-    """Get pages classified as 'undefined', cross-referenced with existing files."""
-    # Load undefined filenames from the categorization CSV
+def get_undefined_pages(
+    output_folder: Path,
+    csv_path: Path
+) -> List[Dict]:
+    """
+    Get pages classified as 'undefined', cross-referenced with existing files.
+
+    Args:
+        output_folder: Directory containing markdown files
+        csv_path: Path to categorization CSV from categorize.py
+
+    Returns:
+        List of page dicts with metadata
+    """
+    # Load undefined filenames from CSV
     undefined_filenames = set()
     with open(csv_path, 'r', encoding='utf-8') as f:
         reader = csv.DictReader(f)
@@ -29,38 +62,59 @@ def get_undefined_pages(output_folder, csv_path):
             if row['category'] == 'undefined':
                 undefined_filenames.add(row['filename'])
 
-    print(f"Undefined pages in CSV: {len(undefined_filenames)}")
+    logger.info(f"Undefined pages in CSV: {len(undefined_filenames)}")
 
-    # Parse metadata from filenames and check files exist on disk
+    # Parse metadata and verify files exist
     pages = []
     for filename in undefined_filenames:
-        filepath = os.path.join(output_folder, filename)
-        if not os.path.exists(filepath):
+        # Find file (could be in subdirectory)
+        matches = list(output_folder.rglob(filename))
+        if not matches:
             continue
+
+        filepath = matches[0]
+
+        # Extract year-month-page from filename
+        # Pattern: {year}-{month}page_{pagenum}.md
         match = re.match(r'(\d{4})-(\d{2})page_(\d+)\.md', filename)
         if match:
             pages.append({
                 'filename': filename,
+                'filepath': filepath,
                 'year': int(match.group(1)),
                 'month': int(match.group(2)),
                 'page_num': int(match.group(3))
             })
 
-    print(f"Undefined pages present on disk: {len(pages)}")
+    logger.info(f"Undefined pages present on disk: {len(pages)}")
     return pages
 
 
-def stratified_sample(pages, n_samples, seed=42):
+def stratified_sample(
+    pages: List[Dict],
+    n_samples: int,
+    seed: int = 42
+) -> List[Dict]:
     """
-    Sample n pages with stratification:
+    Sample n pages with stratification by period and temporal position.
+
+    Strategy:
     1. Group by year-month
     2. Allocate proportionally
     3. Within each group, sample from early/middle/late thirds
+
+    Args:
+        pages: List of page dicts
+        n_samples: Number of pages to sample
+        seed: Random seed for reproducibility
+
+    Returns:
+        List of sampled page dicts
     """
     random.seed(seed)
 
     # Group by period
-    by_period = {}
+    by_period: Dict[tuple, List[Dict]] = {}
     for page in pages:
         key = (page['year'], page['month'])
         if key not in by_period:
@@ -115,18 +169,33 @@ def stratified_sample(pages, n_samples, seed=42):
             sampled.extend(random.sample(late, min(n_late, len(late))))
 
         n_sampled = sum(1 for s in sampled if (s['year'], s['month']) == period)
-        print(f"{period[0]}-{period[1]:02d}: {len(period_pages)} pages "
-              f"→ {n_sampled} sampled")
+        logger.info(f"{period[0]}-{period[1]:02d}: {len(period_pages)} pages → {n_sampled} sampled")
 
     return sampled
 
 
-def extract_page_images(sampled_pages, pdf_folder, output_folder):
-    """Extract page images from PDFs for sampled pages."""
-    print("\nExtracting page images from PDFs...")
+def extract_page_images(
+    sampled_pages: List[Dict],
+    pdf_folder: Path,
+    output_folder: Path,
+    dpi: int = 150
+) -> int:
+    """
+    Extract page images from PDFs for sampled pages.
+
+    Args:
+        sampled_pages: List of sampled page dicts
+        pdf_folder: Directory containing source PDFs
+        output_folder: Directory to save extracted images
+        dpi: DPI for image extraction
+
+    Returns:
+        Number of images extracted
+    """
+    logger.info("Extracting page images from PDFs...")
 
     # Group by PDF file
-    by_pdf = {}
+    by_pdf: Dict[str, List[Dict]] = {}
     for page in sampled_pages:
         pdf_name = f"{page['year']}-{page['month']:02d}.pdf"
         if pdf_name not in by_pdf:
@@ -134,16 +203,14 @@ def extract_page_images(sampled_pages, pdf_folder, output_folder):
         by_pdf[pdf_name].append(page)
 
     total_extracted = 0
-    for pdf_name, pages in sorted(by_pdf.items()):
-        pdf_path = os.path.join(pdf_folder, pdf_name)
-        if not os.path.exists(pdf_path):
-            print(f"  Warning: {pdf_name} not found")
+    for pdf_name, pages in tqdm(sorted(by_pdf.items()), desc="Extracting images"):
+        pdf_path = pdf_folder / pdf_name
+        if not pdf_path.exists():
+            logger.warning(f"PDF not found: {pdf_name}")
             continue
 
         # Get all page numbers we need from this PDF
         page_nums = sorted(set(p['page_num'] for p in pages))
-
-        print(f"  {pdf_name}: extracting {len(page_nums)} pages...")
 
         # Convert specific pages to images
         for page_num in page_nums:
@@ -153,102 +220,186 @@ def extract_page_images(sampled_pages, pdf_folder, output_folder):
                     pdf_path,
                     first_page=page_num,
                     last_page=page_num,
-                    dpi=150
+                    dpi=dpi
                 )
 
                 if images:
                     # Save with same naming as markdown files
                     year, month = pdf_name.replace('.pdf', '').split('-')
                     img_name = f"{year}-{month}page_{page_num}.png"
-                    img_path = os.path.join(output_folder, img_name)
+                    img_path = output_folder / img_name
                     images[0].save(img_path, 'PNG')
                     total_extracted += 1
 
             except Exception as e:
-                print(f"    Error extracting page {page_num}: {e}")
+                logger.error(f"Error extracting page {page_num} from {pdf_name}: {e}")
 
-    print(f"  Total images extracted: {total_extracted}")
+    logger.info(f"Extracted {total_extracted} images")
     return total_extracted
 
 
-def copy_sampled_files(sampled_pages, source_folder, dest_folder):
-    """Copy sampled markdown files to destination folder."""
-    print("\nCopying sampled markdown files...")
+def copy_sampled_files(
+    sampled_pages: List[Dict],
+    dest_folder: Path
+) -> int:
+    """
+    Copy sampled markdown files to destination folder.
 
-    os.makedirs(dest_folder, exist_ok=True)
+    Args:
+        sampled_pages: List of sampled page dicts with 'filepath' key
+        dest_folder: Destination directory
+
+    Returns:
+        Number of files copied
+    """
+    logger.info("Copying sampled markdown files...")
+
+    dest_folder.mkdir(parents=True, exist_ok=True)
     copied = 0
 
-    for page in sampled_pages:
-        source = os.path.join(source_folder, page['filename'])
-        dest = os.path.join(dest_folder, page['filename'])
+    for page in tqdm(sampled_pages, desc="Copying files"):
+        source = page['filepath']
+        dest = dest_folder / page['filename']
 
-        if os.path.exists(source):
-            shutil.copy2(source, dest)
-            copied += 1
-        else:
-            print(f"  Warning: {page['filename']} not found")
+        try:
+            if source.exists():
+                shutil.copy2(source, dest)
+                copied += 1
+            else:
+                logger.warning(f"Source file not found: {page['filename']}")
+        except Exception as e:
+            logger.error(f"Failed to copy {page['filename']}: {e}")
 
-    print(f"  Copied {copied} markdown files")
+    logger.info(f"Copied {copied} markdown files")
     return copied
 
 
 def main():
-    base_path = "/home/melvin/projects/INF-MLLM/Infinity-Parser"
-    output_folder = os.path.join(base_path, "output_folders")
-    csv_path = os.path.join(base_path, "output_categorize.csv")
-    pdf_folder = os.path.join(base_path, "kitlv_rnw_pdfs", "kitlv_rnw_pdfs")
-    sampled_folder = os.path.join(base_path, "sampled_pages_400_undefined")
+    parser = argparse.ArgumentParser(
+        description="Stratified sampling of undefined pages",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__
+    )
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("output_categorize.csv"),
+        help="Input CSV from categorize.py (default: output_categorize.csv)"
+    )
+    parser.add_argument(
+        "--output-folder",
+        type=Path,
+        help="Output directory for sampled files (required)"
+    )
+    parser.add_argument(
+        "--markdown-dir",
+        type=Path,
+        default=Path("output_folders"),
+        help="Directory with markdown files (default: output_folders)"
+    )
+    parser.add_argument(
+        "--pdf-dir",
+        type=Path,
+        default=Path("kitlv_rnw_pdfs"),
+        help="Directory with PDF files (default: kitlv_rnw_pdfs)"
+    )
+    parser.add_argument(
+        "--samples",
+        type=int,
+        default=400,
+        help="Number of pages to sample (default: 400)"
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Random seed (default: 42)"
+    )
+    parser.add_argument(
+        "--dpi",
+        type=int,
+        default=150,
+        help="DPI for image extraction (default: 150)"
+    )
+    parser.add_argument(
+        "--no-images",
+        action="store_true",
+        help="Skip PDF image extraction"
+    )
 
-    print("Stratified Temporal Page Sampling — Undefined Pages")
-    print("=" * 60)
+    args = parser.parse_args()
 
-    # Load undefined pages from categorization CSV
-    pages = get_undefined_pages(output_folder, csv_path)
+    # Validate arguments
+    if not args.output_folder:
+        parser.error("--output-folder is required")
 
-    # Sample 400 pages
-    sampled = stratified_sample(pages, n_samples=400)
+    if not args.input.exists():
+        logger.error(f"Input CSV not found: {args.input}")
+        sys.exit(1)
+
+    if not args.markdown_dir.exists():
+        logger.error(f"Markdown directory not found: {args.markdown_dir}")
+        sys.exit(1)
+
+    logger.info("=" * 60)
+    logger.info("Stratified Temporal Page Sampling — Undefined Pages")
+    logger.info("=" * 60)
+
+    # Load undefined pages
+    pages = get_undefined_pages(args.markdown_dir, args.input)
+    if not pages:
+        logger.error("No undefined pages found")
+        sys.exit(1)
+
+    # Sample pages
+    sampled = stratified_sample(pages, n_samples=args.samples, seed=args.seed)
     sampled.sort(key=lambda p: (p['year'], p['month'], p['page_num']))
 
-    print(f"\nTotal sampled: {len(sampled)} pages")
+    logger.info(f"Total sampled: {len(sampled)} pages")
 
-    # Save results
-    output_json = os.path.join(base_path, "sampled_pages_400_undefined.json")
-    output_txt = os.path.join(base_path, "sampled_pages_400_undefined.txt")
+    # Save metadata
+    metadata_json = args.output_folder.parent / f"{args.output_folder.name}.json"
+    metadata_txt = args.output_folder.parent / f"{args.output_folder.name}.txt"
 
-    with open(output_json, 'w') as f:
-        json.dump(sampled, f, indent=2)
+    # Remove filepath (not JSON serializable) for JSON output
+    sampled_for_json = [
+        {k: v for k, v in page.items() if k != 'filepath'}
+        for page in sampled
+    ]
 
-    with open(output_txt, 'w') as f:
+    metadata_json.parent.mkdir(parents=True, exist_ok=True)
+    metadata_json.write_text(json.dumps(sampled_for_json, indent=2))
+
+    with open(metadata_txt, 'w') as f:
         for page in sampled:
             f.write(f"{page['filename']}\n")
 
-    print(f"\nSaved metadata to:")
-    print(f"  {output_json}")
-    print(f"  {output_txt}")
+    logger.info(f"Saved metadata to:")
+    logger.info(f"  {metadata_json}")
+    logger.info(f"  {metadata_txt}")
 
     # Show statistics
-    print("\nSample distribution:")
+    logger.info("\nSample distribution by year:")
     by_year = {}
     for page in sampled:
         by_year[page['year']] = by_year.get(page['year'], 0) + 1
 
     for year in sorted(by_year.keys()):
-        print(f"  {year}: {by_year[year]} pages")
+        logger.info(f"  {year}: {by_year[year]} pages")
 
-    # Create sampled pages folder
-    print("\n" + "=" * 60)
-    print("Creating sampled pages folder...")
-    print("=" * 60)
+    # Copy files and extract images
+    logger.info("\n" + "=" * 60)
+    logger.info("Creating sampled pages folder...")
+    logger.info("=" * 60)
 
-    os.makedirs(sampled_folder, exist_ok=True)
+    copy_sampled_files(sampled, args.output_folder)
 
-    # Copy markdown files
-    copy_sampled_files(sampled, output_folder, sampled_folder)
+    if not args.no_images and args.pdf_dir.exists():
+        extract_page_images(sampled, args.pdf_dir, args.output_folder, dpi=args.dpi)
+    elif not args.no_images:
+        logger.warning(f"PDF directory not found, skipping image extraction: {args.pdf_dir}")
 
-    # Extract page images from PDFs
-    extract_page_images(sampled, pdf_folder, sampled_folder)
-
-    print(f"\n✓ Complete! All files saved to: {sampled_folder}")
+    logger.info(f"\n✅ Complete! All files saved to: {args.output_folder}")
 
 
 if __name__ == "__main__":

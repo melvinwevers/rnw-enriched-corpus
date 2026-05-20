@@ -1,199 +1,283 @@
+#!/usr/bin/env python3
 """
-Standalone classification script extracted from:
-  /tmp/rnw_repo/notebooks/categorize.ipynb
-  (GitHub: https://github.com/Herbje/RNW)
+Document Classification and Language Detection for RNW Archive
 
-Adapted to run against:
-  /home/melvin/projects/INF-MLLM/Infinity-Parser/output_folders/
+Classifies OCR-extracted markdown files into document types using regex patterns
+with fuzzy matching (Levenshtein distance). Detects language using py3langid.
 
-Output CSV is written next to this script.
+Categories:
+- centraal_draaiboek: Central script/schedule
+- draaiboek: Program schedule
+- dagrapport: Day report
+- muziek_programma: Music program
+- nieuws: News
+- rubriek: Section/column
+- undefined: No pattern match
 
-Required packages (see /tmp/rnw_repo/requirements.txt):
-  pip install py3langid==0.3.0 tqdm==4.67.1 multiprocess==0.70.19 regex==2026.1.15
+Adapted from: https://github.com/Herbje/RNW/notebooks/categorize.ipynb
+
+Usage:
+  python scripts/enrichment/categorize.py --input output_folders/ --output output_categorize.csv
+  python scripts/enrichment/categorize.py --workers 8  # Use 8 CPU cores
 """
 
+import argparse
 import csv
-
-# ---------------------------------------------------------------------------
-# Imports
-# ---------------------------------------------------------------------------
+import logging
+import sys
 from pathlib import Path
+from typing import List, Tuple
 
 import multiprocess as mp
-import py3langid as langid
 import regex
-import tqdm
 from py3langid.langid import MODEL_FILE, LanguageIdentifier
+from tqdm import tqdm
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler(sys.stdout),
+        logging.FileHandler('categorize.log', encoding='utf-8')
+    ]
+)
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# Configuration  -- change these two paths as needed
+# Regex Patterns with Fuzzy Matching (Levenshtein distance)
 # ---------------------------------------------------------------------------
-PATH_TO_DATA = Path("/home/melvin/projects/wereldomroep/output_folders")
-OUTPUT_CSV = Path("/home/melvin/projects/wereldomroep/output_categorize.csv")
+# Short patterns allow 2 errors, long patterns allow 3 errors
+# This matches RNW-main logic exactly
 
-CPU_WORKERS = mp.cpu_count() - 1  # number of parallel worker processes
+ERRORS_SHORT = 2   # For short patterns (DRAAIBOEK, Rubriek, etc.)
+ERRORS_LONG = 3    # For long patterns (RADIO NEDERLAND WERELDOMROEP, etc.)
 
-_identifier_subset = None
-
-
-def _init_worker():
-    """
-    Initializes the language identifier with a subset of languages for faster detection.
-     - Loads the full model from py3langid's pickled file (MODEL_FILE)
-     - Restricts to Dutch (nl), English (en), Indonesian (id), Spanish (es)
-    """
-    global _identifier_subset
-    _identifier_subset = LanguageIdentifier.from_pickled_model(MODEL_FILE)
-    _identifier_subset.set_languages(["nl", "en", "id", "es"])
+# Compile patterns with error tolerance
+PATTERNS = {
+    'radio_start': regex.compile(
+        rf"(RADIO NEDERLAND( | - |\n)WERELDOMROEP){{e<={ERRORS_LONG}}}"
+    ),
+    'radio': regex.compile(
+        rf"(RADIO NEDERLAND( | - |\n)WERELDOMROEP){{e<={ERRORS_LONG}}}"
+    ),
+    'dagrapport': regex.compile(
+        rf"(DAGRAPPORT((\n|\s)*)?VAN DE OMROEPER|RAPPORT((\n|\s)*)?VAN DE UITZENDING){{e<={ERRORS_LONG}}}"
+    ),
+    'technische_dienst': regex.compile(
+        rf"(((RADIO NEDERLAND|RADIO NEDERLAND WERELDOMROEP)(\n)*)?DAGRAPPORT STUDIODIENST){{e<={ERRORS_LONG}}}"
+    ),
+    'centraal_draaiboek': regex.compile(
+        rf"(CENTRAAL DRAAIBOEK){{e<={ERRORS_SHORT}}}"
+    ),
+    'draaiboek': regex.compile(
+        rf"(DRAAIBOEK){{e<={ERRORS_SHORT}}}"
+    ),
+    'muziek_programma': regex.compile(
+        rf"(MUZIEK-GRAMMOFOONPLATEN- PROGRAMMA|MUZIEKPROGRAMMA){{e<={ERRORS_LONG}}}"
+    ),
+    'nieuws': regex.compile(
+        rf"(Nieuws in het |Indonesisch bulletin ){{e<={ERRORS_SHORT}}}",
+        flags=regex.IGNORECASE
+    ),
+    'rubriek': regex.compile(
+        rf"(Rubriek:){{e<={ERRORS_SHORT}}}",
+        flags=regex.IGNORECASE
+    ),
+}
 
 
 def clean_text(text: str) -> str:
     """
-    Strips the ```markdown ... ``` fence that Infinity-Parser wraps pages in.
+    Remove ```markdown ... ``` fence that Infinity-Parser adds.
+
+    Args:
+        text: Raw markdown text
+
+    Returns:
+        Cleaned text without markdown fences
     """
-    file_lines = text.splitlines(True)
-    if file_lines and file_lines[0] == "```markdown\n":
-        file_lines = file_lines[1:]
-    if file_lines and file_lines[-1] == "```":
-        file_lines = file_lines[:-1]
-    return "".join(file_lines)
-
-
-# ---------------------------------------------------------------------------
-# Category determination  (rule-based, regex with fuzzy matching)
-# Updated to match RNW-main logic exactly:
-#   errors_allowed_s = 2 for short patterns (DRAAIBOEK, Rubriek, etc.)
-#   errors_allowed_l = 3 for long patterns (RADIO NEDERLAND WERELDOMROEP, etc.)
-# ---------------------------------------------------------------------------
-errors_allowed_s = str(2)  # Short patterns
-errors_allowed_l = str(3)  # Long patterns
-
-radio_start = regex.compile(
-    r"(RADIO NEDERLAND( | - |\n)WERELDOMROEP){e<=" + errors_allowed_l + "}"
-)
-radio = regex.compile(
-    r"(RADIO NEDERLAND( | - |\n)WERELDOMROEP){e<=" + errors_allowed_l + "}"
-)
-dagrapport = regex.compile(
-    r"(DAGRAPPORT((\n|\s)*)?VAN DE OMROEPER|RAPPORT((\n|\s)*)?VAN DE UITZENDING){e<=" + errors_allowed_l + "}"
-)
-technische_dienst = regex.compile(
-    r"(((RADIO NEDERLAND|RADIO NEDERLAND WERELDOMROEP)(\n)*)?DAGRAPPORT STUDIODIENST){e<=" + errors_allowed_l + "}"
-)
-centraal_draaiboek = regex.compile(
-    r"(CENTRAAL DRAAIBOEK){e<=" + errors_allowed_s + "}"
-)
-draaiboek = regex.compile(r"(DRAAIBOEK){e<=" + errors_allowed_s + "}")
-muziek_programma = regex.compile(
-    r"(MUZIEK-GRAMMOFOONPLATEN- PROGRAMMA|MUZIEKPROGRAMMA){e<=" + errors_allowed_l + "}"
-)
-nieuws = regex.compile(
-    r"(Nieuws in het |Indonesisch bulletin ){e<=" + errors_allowed_s + "}", flags=regex.IGNORECASE
-)
-rubriek = regex.compile(
-    r"(Rubriek:){e<=" + errors_allowed_s + "}", flags=regex.IGNORECASE
-)
+    lines = text.splitlines(True)
+    if lines and lines[0] == "```markdown\n":
+        lines = lines[1:]
+    if lines and lines[-1] == "```":
+        lines = lines[:-1]
+    return "".join(lines)
 
 
 def get_category(text: str) -> str:
     """
-    Determines the category of a given text based on regex patterns with fuzzy matching.
-    Updated to match RNW-main logic exactly.
+    Determine document category using regex patterns with fuzzy matching.
 
-    The categories are (in priority order):
-    - "centraal_draaiboek": if it contains a centraal draaiboek pattern (NO radio_start required!)
-    - "draaiboek": if it contains a radio start and a draaiboek pattern
-    - "dagrapport": if it contains a dagrapport pattern, or if it matches the technische dienst pattern
-    - "muziek_programma": if it contains a muziek programma pattern and a radio pattern
-    - "nieuws": if it contains a nieuws pattern
-    - "rubriek": if it contains a rubriek pattern
-    - "undefined": if it does not match any of the above patterns
+    Priority order (first match wins):
+    1. centraal_draaiboek: Contains centraal draaiboek pattern (no radio_start required)
+    2. draaiboek: Contains radio start AND draaiboek pattern
+    3. dagrapport: Contains dagrapport OR technische dienst pattern
+    4. muziek_programma: Contains muziek programma AND radio pattern
+    5. nieuws: Contains nieuws pattern
+    6. rubriek: Contains rubriek pattern
+    7. undefined: No patterns matched
 
-    Returns the category as a string.
+    Args:
+        text: Document text to classify
+
+    Returns:
+        Category string
     """
-    # IMPORTANT: centraal_draaiboek is checked FIRST and does NOT require radio_start!
-    if bool(centraal_draaiboek.search(text)):
+    # IMPORTANT: centraal_draaiboek checked FIRST and does NOT require radio_start
+    if PATTERNS['centraal_draaiboek'].search(text):
         return "centraal_draaiboek"
-    elif bool(radio_start.match(text)) and bool(draaiboek.search(text)):
+    elif PATTERNS['radio_start'].match(text) and PATTERNS['draaiboek'].search(text):
         return "draaiboek"
-    elif bool(dagrapport.search(text)) or bool(technische_dienst.match(text)):
+    elif PATTERNS['dagrapport'].search(text) or PATTERNS['technische_dienst'].match(text):
         return "dagrapport"
-    elif bool(muziek_programma.match(text)) and bool(radio.search(text)):
+    elif PATTERNS['muziek_programma'].match(text) and PATTERNS['radio'].search(text):
         return "muziek_programma"
-    elif bool(nieuws.match(text)):
+    elif PATTERNS['nieuws'].match(text):
         return "nieuws"
-    elif bool(rubriek.match(text)):
+    elif PATTERNS['rubriek'].match(text):
         return "rubriek"
     else:
         return "undefined"
 
 
 # ---------------------------------------------------------------------------
-# Language detection
-# get_language_from_all  : picks from all ~97 languages in the py3langid model
-# get_language_subset    : restricts to Dutch / English / Indonesian / Spanish
-# Both return ISO 639-1 codes (e.g. 'nl', 'en', 'id', 'es')
+# Language Detection
 # ---------------------------------------------------------------------------
-def get_language_from_all(text: str) -> str:
+# Worker-local language identifier (initialized per process)
+_identifier_subset: LanguageIdentifier = None
+
+
+def _init_worker(languages: List[str]) -> None:
     """
-    Detects the language of the given text using the full py3langid model.
-    Returns the ISO 639-1 language code (e.g. 'nl', 'en', 'id', 'es').
+    Initialize language identifier in worker process.
+
+    Args:
+        languages: List of ISO 639-1 language codes to restrict detection
     """
-    return langid.classify(text)[0]
+    global _identifier_subset
+    _identifier_subset = LanguageIdentifier.from_pickled_model(MODEL_FILE)
+    _identifier_subset.set_languages(languages)
 
 
 def get_language_subset(text: str) -> str:
     """
-    Detects the language of the given text using a subset of languages (Dutch, English, Indonesian, Spanish) for faster detection.
-    Returns the ISO 639-1 language code (e.g. 'nl', 'en', 'id', 'es').
+    Detect language using worker-local identifier.
+
+    Args:
+        text: Text to analyze
+
+    Returns:
+        ISO 639-1 language code (e.g., 'nl', 'en', 'id', 'es')
     """
     return _identifier_subset.classify(text)[0]
 
 
-def process_file(file_path: Path):
-    """
-    Reads the file, cleans the text, determines the category and languages, and returns the results as a tuple.
-     - file_path: Path to the markdown file to process
-     - Returns: (filename, category, language from full model, language from subset model)
-     - The text is cleaned by removing the ```markdown ... ``` fence if present.
-     - The category is determined using the get_category function with regex patterns.
-     - The languages are detected using both the full py3langid model and the subset model for comparison.
-     - The filename is extracted from the file path for easier identification in the output CSV.
-     - Errors in reading the file are handled by replacing problematic characters with a placeholder.
-     - This function is designed to be called in parallel across multiple files using multiprocessing.
+# ---------------------------------------------------------------------------
+# File Processing
+# ---------------------------------------------------------------------------
 
+def process_file(file_path: Path) -> Tuple[str, str, str]:
     """
-    with open(file_path, "r", encoding="utf-8", errors="replace") as fh:
-        file_text = clean_text(fh.read())
-    return (
-        file_path.name,
-        get_category(file_text),
-        get_language_from_all(file_text),
-        get_language_subset(file_text),
-    )
+    Process a single markdown file: clean, classify, detect language.
+
+    Args:
+        file_path: Path to markdown file
+
+    Returns:
+        Tuple of (filename, category, language)
+    """
+    try:
+        with open(file_path, "r", encoding="utf-8", errors="replace") as fh:
+            file_text = clean_text(fh.read())
+
+        category = get_category(file_text)
+        language = get_language_subset(file_text)
+
+        return (file_path.name, category, language)
+    except Exception as e:
+        logger.error(f"Failed to process {file_path.name}: {e}")
+        return (file_path.name, "error", "unknown")
 
 
 def main():
-    md_files = list(PATH_TO_DATA.rglob("*.md"))
-    print(f"Found {len(md_files)} markdown files in {PATH_TO_DATA}")
-    print(f"Using {CPU_WORKERS} worker processes")
-    print(f"Output will be written to {OUTPUT_CSV}")
+    parser = argparse.ArgumentParser(
+        description="Classify RNW documents and detect language",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__
+    )
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=Path("output_folders"),
+        help="Input directory with markdown files (default: output_folders)"
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("output_categorize.csv"),
+        help="Output CSV file (default: output_categorize.csv)"
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=mp.cpu_count() - 1,
+        help=f"Number of worker processes (default: {mp.cpu_count() - 1})"
+    )
+    parser.add_argument(
+        "--languages",
+        nargs="+",
+        default=["nl", "en", "id", "es"],
+        help="Language codes for detection (default: nl en id es)"
+    )
 
-    with open(OUTPUT_CSV, "w", newline="", encoding="utf-8") as csv_file:
-        csv_writer = csv.writer(csv_file)
-        csv_writer.writerow(
-            ["filename", "category", "language (all)", "language (subset)"]
-        )
+    args = parser.parse_args()
 
-        with mp.Pool(CPU_WORKERS, initializer=_init_worker) as pool:
-            for result in tqdm.tqdm(
-                pool.imap_unordered(process_file, md_files, chunksize=64),
-                total=len(md_files),
-                desc="Classifying",
-            ):
-                csv_writer.writerow(result)
+    # Validate input directory
+    if not args.input.exists():
+        logger.error(f"Input directory does not exist: {args.input}")
+        sys.exit(1)
 
-    print(f"Done. Results saved to {OUTPUT_CSV}")
+    # Find markdown files
+    md_files = list(args.input.rglob("*.md"))
+    if not md_files:
+        logger.error(f"No markdown files found in {args.input}")
+        sys.exit(1)
+
+    logger.info(f"Found {len(md_files)} markdown files in {args.input}")
+    logger.info(f"Using {args.workers} worker processes")
+    logger.info(f"Language detection: {', '.join(args.languages)}")
+    logger.info(f"Output: {args.output}")
+
+    # Create output directory if needed
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+
+    # Process files with multiprocessing
+    try:
+        with open(args.output, "w", newline="", encoding="utf-8") as csv_file:
+            csv_writer = csv.writer(csv_file)
+            csv_writer.writerow(["filename", "category", "language"])
+
+            with mp.Pool(args.workers, initializer=_init_worker, initargs=(args.languages,)) as pool:
+                for result in tqdm(
+                    pool.imap_unordered(process_file, md_files, chunksize=64),
+                    total=len(md_files),
+                    desc="Classifying"
+                ):
+                    csv_writer.writerow(result)
+
+        logger.info(f"✅ Complete! Results saved to {args.output}")
+
+        # Show summary statistics
+        import pandas as pd
+        df = pd.read_csv(args.output)
+        logger.info("\nCategory distribution:")
+        for category, count in df['category'].value_counts().items():
+            logger.info(f"  {category}: {count:,}")
+
+    except Exception as e:
+        logger.error(f"Processing failed: {e}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
