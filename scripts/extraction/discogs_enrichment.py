@@ -35,6 +35,10 @@ import httpx
 from dotenv import load_dotenv
 from rapidfuzz import fuzz
 
+# Allow importing from project root
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from extraction import utils
+
 # ---------------------------------------------------------------------------
 # Logging
 # ---------------------------------------------------------------------------
@@ -538,20 +542,8 @@ def entry_key(entry: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Checkpoint helpers
+# Checkpoint helpers moved to utils.py
 # ---------------------------------------------------------------------------
-def load_checkpoint(path: Path) -> dict:
-    if path.exists():
-        try:
-            return json.loads(path.read_text())
-        except Exception:
-            pass
-    return {"processed": {}, "count": 0}
-
-
-def save_checkpoint(path: Path, state: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(state))
 
 
 # ---------------------------------------------------------------------------
@@ -959,7 +951,9 @@ async def run_enrichment(
     logger.info(f"Loaded {len(entries)} entries from {source_file}")
 
     # Load checkpoint
-    state = load_checkpoint(checkpoint_file)
+    state = utils.load_checkpoint(checkpoint_file)
+    if not state:
+        state = {"processed": {}, "count": 0}
     processed_keys: dict = state.get("processed", {})
 
     # Figure out which entries to process:
@@ -1026,7 +1020,7 @@ async def run_enrichment(
                 if done_count % CHECKPOINT_SAVE_EVERY == 0:
                     state["processed"] = processed_keys
                     state["count"] = len(processed_keys)
-                    save_checkpoint(checkpoint_file, state)
+                    utils.save_checkpoint(checkpoint_file, state)
                     logger.info("Checkpoint saved.")
 
             for batch_start in range(0, len(todo_indices), BATCH_SIZE):
@@ -1042,7 +1036,7 @@ async def run_enrichment(
         # Always save checkpoint and flush output, even on interrupt
         state["processed"] = processed_keys
         state["count"] = len(processed_keys)
-        save_checkpoint(checkpoint_file, state)
+        utils.save_checkpoint(checkpoint_file, state)
         flush_output()
 
 

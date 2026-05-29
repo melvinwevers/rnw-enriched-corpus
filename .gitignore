@@ -19,6 +19,7 @@ ENV/
 # Large data folders
 output_folders/
 kitlv_rnw_pdfs/
+RNW-main/
 sampled_pages/
 sampled_pages_400_undefined/
 ocr_evaluation_sample/
@@ -40,6 +41,9 @@ output_categorize.csv
 data/extraction/*.jsonl
 data/extraction/*.json
 data/extraction/*.csv
+
+# Checkpoint files (resumable script state)
+scripts/extraction/*_checkpoint.json
 
 # IDE
 .vscode/

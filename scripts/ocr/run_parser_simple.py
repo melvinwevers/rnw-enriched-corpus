@@ -176,10 +176,10 @@ def process_pdf(
                 continue
 
         if error_count == 0:
-            logger.info(f"✅ Completed {pdf_name}: {success_count}/{total_pages} pages saved to {output_path}")
+            logger.info(f"Completed {pdf_name}: {success_count}/{total_pages} pages saved to {output_path}")
             return True
         else:
-            logger.warning(f"⚠️  Completed {pdf_name} with errors: {success_count} succeeded, {error_count} failed")
+            logger.warning(f"Completed {pdf_name} with errors: {success_count} succeeded, {error_count} failed")
             return False
 
     except Exception as e:
@@ -265,7 +265,7 @@ def main():
     # Summary
     logger.info(f"\n{'='*60}")
     logger.info(f"Processing complete!")
-    logger.info(f"✅ Success: {success_count}/{len(pdf_files)} PDFs")
+    logger.info(f"Success: {success_count}/{len(pdf_files)} PDFs")
     if error_count > 0:
         logger.warning(f"Errors: {error_count}/{len(pdf_files)} PDFs")
     logger.info(f"Output directory: {args.output}")
