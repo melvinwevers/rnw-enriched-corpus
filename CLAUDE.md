@@ -135,7 +135,7 @@ wereldomroep/
   - Includes manual corrections by student researcher
   - Broadcast dates: 218,968 day-precise / 226,359 total pages
   - Line-level weighted language distributions
-  - **Always use this file for date information** (see docs/DATE_EXTRACTION_METHODS.md)
+  - **Always use this file for date information**
 
 ### Samples
 - **`sampled_pages_400_undefined/`** — 400 "undefined" pages for manual review
@@ -183,7 +183,6 @@ Key dependencies: `py3langid`, `tqdm`, `multiprocess`, `regex`, `pandas`, `numpy
 - `extract_page_dates_v3.py` achieves 94.8% (step 1 + step 3, missing manual fixes)
 - Always prefer `rnw_pages_csv.csv` as authoritative source
 
-See [docs/DATE_EXTRACTION_METHODS.md](docs/DATE_EXTRACTION_METHODS.md) for full comparison.
 
 ## Current Status (2026-05-22)
 
