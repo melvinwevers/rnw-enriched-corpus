@@ -162,7 +162,6 @@ DEFAULT_PROVIDER=surf  # or "uva"
 
 ## Documentation
 
-- **[CLAUDE.md](CLAUDE.md)** — AI assistant context and pipeline guide
 - **[rnw_data_paper.tex](rnw_data_paper.tex)** — LaTeX data paper
 
 ---

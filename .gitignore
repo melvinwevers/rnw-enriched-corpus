@@ -49,6 +49,9 @@ data/extraction/*.csv
 # Checkpoint files (resumable script state)
 scripts/extraction/*_checkpoint.json
 
+# Claude Code
+CLAUDE.md
+
 # IDE
 .vscode/
 .idea/
