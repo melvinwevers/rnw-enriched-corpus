@@ -1,11 +1,11 @@
-# Radio Nederland Wereldomroep Enriched Corpus (1950–1966)
+# Radio Nederland Wereldomroep Enriched Corpus (1950–1969)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXX)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
 ## Overview
 
-This dataset contains **226,360 pages** from Radio Nederland Wereldomroep (RNW) archival broadcast documents spanning 1950–1966, enriched with OCR-extracted text, document classifications, broadcast dates, language metadata, and **72,093 music references** with Discogs enrichment.
+This dataset contains **226,360 pages** from Radio Nederland Wereldomroep (RNW) archival broadcast documents primarily spanning 1950–1966, with additional material from November 1969 (3,002 pages). It is enriched with OCR-extracted text, document classifications, broadcast dates, language metadata, and **72,212 music references** with Discogs enrichment.
 
 **Radio Nederland Wereldomroep** was the Dutch international broadcasting service during the Cold War, transmitting in multiple languages to audiences worldwide. This corpus provides unique insights into:
 - Cold War cultural diplomacy
@@ -22,7 +22,7 @@ This dataset contains **226,360 pages** from Radio Nederland Wereldomroep (RNW) 
 - **Fields:**
   - `page_id`: Unique identifier
   - `filename`: Original markdown filename
-  - `year`, `month`: Temporal metadata (1950–1966)
+  - `year`, `month`: Temporal metadata (1950–1969)
   - `broadcast_date`: Extracted broadcast date
   - `category`: Document type (8 categories)
   - `language_primary`: Primary language (nl/en/id/es)
@@ -33,7 +33,7 @@ This dataset contains **226,360 pages** from Radio Nederland Wereldomroep (RNW) 
 ### 2. Music References (`rnw_music_references`)
 - **Format:** Parquet (primary), JSONL (original)
 - **Size:** ~48 MB
-- **Records:** 72,093 music tracks
+- **Records:** 72,212 music tracks
 - **Fields:**
   - `title`, `composers`, `artists`: Music metadata
   - `label`, `catalog_number`: Label information
@@ -97,9 +97,9 @@ ORDER BY discogs_year;
 | Metric | Value |
 |--------|-------|
 | Total pages | 226,360 |
-| Temporal coverage | 1950–1966 |
+| Temporal coverage | 1950–1966 (+ November 1969) |
 | Languages | Dutch, English, Indonesian, Spanish |
-| Music references | 72,093 tracks |
+| Music references | 72,212 tracks |
 | Discogs matches | ~35,000 (estimated) |
 | Document types | 8 categories |
 | Total text | ~450 million characters |
@@ -149,7 +149,7 @@ If you use this dataset, please cite:
 ```bibtex
 @dataset{rnw_corpus_2026,
   title = {Radio Nederland Wereldomroep Enriched Corpus (1950–1966)},
-  author = {[Your Name]},
+  author = {Wevers, Melvin and Simons, Annabel and Datema, Jelmer and Smits, Thomas},
   year = {2026},
   publisher = {Zenodo},
   version = {1.0.0},
@@ -199,11 +199,11 @@ If you use this dataset, please cite:
 This dataset is released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 **Original materials:** KITLV Archives (Leiden University)
-**OCR and enrichment:** [Your institution/name]
+**OCR and enrichment:** Melvin Wevers, Annabel Simons, Jelmer Datema, Thomas Smits (University of Amsterdam)
 
 ## Related Resources
 
-- **GitHub repository:** https://github.com/[your-repo]
+- **GitHub repository:** https://github.com/melvinwevers/rnw-enriched-corpus
 - **Source archive:** KITLV RNW Collection
 - **Analysis code:** See repository for Jupyter notebooks
 
@@ -212,19 +212,20 @@ This dataset is released under [CC BY 4.0](https://creativecommons.org/licenses/
 ### v1.0.0 (2026-05-19)
 - Initial release
 - 226,360 pages with OCR text and enrichments
-- 72,093 music references with Discogs metadata
+- 72,212 music references with Discogs metadata
+- Temporal coverage extended to include November 1969 material
 
 ## Contact
 
 For questions or issues with this dataset:
-- **Email:** [your email]
-- **GitHub Issues:** [your repo]/issues
+- **Email:** melvinwevers@gmail.com
+- **GitHub Issues:** https://github.com/melvinwevers/rnw-enriched-corpus/issues
 
 ## Acknowledgments
 
 - **KITLV Archives** for providing access to source materials
 - **Discogs** for music metadata
-- **Contributors:** [List contributors]
+- **Contributors:** Melvin Wevers, Annabel Simons, Jelmer Datema, Thomas Smits
 
 ---
 

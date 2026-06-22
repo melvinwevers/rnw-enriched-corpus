@@ -13,7 +13,7 @@
 
 | Field | Type | Description | Example | Missing Values |
 |-------|------|-------------|---------|----------------|
-| `year` | int16 | Year of document | `1955` | ~5% |
+| `year` | int16 | Year of document (1950–1969) | `1955` | ~5% |
 | `month` | int8 | Month (1-12) | `2` | ~10% |
 | `page_number` | int32 | Page number within PDF | `781` | ~5% |
 | `broadcast_date` | date | Extracted broadcast date | `"1955-02-15"` | ~30% |
@@ -101,7 +101,7 @@
 | Field | Type | Description | Example | Missing Values |
 |-------|------|-------------|---------|----------------|
 | `broadcast_time` | string | Scheduled time | `"17:12"` | ~20% |
-| `date` | date | Broadcast date | `"1950-01-19"` | ~10% |
+| `date` | date | Broadcast date (1950–1969) | `"1950-01-19"` | ~10% |
 | `source_file` | string | Source page filename | `"1950-01page_729.md"` | 0% |
 
 **Notes:**

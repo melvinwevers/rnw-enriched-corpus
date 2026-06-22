@@ -1,6 +1,6 @@
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 
-Copyright (c) 2026 [Your Name/Institution]
+Copyright (c) 2026 Melvin Wevers, Annabel Simons, Jelmer Datema, Thomas Smits
 
 This work is licensed under the Creative Commons Attribution 4.0 International License.
 
@@ -28,7 +28,7 @@ This dataset contains:
 
 1. OCR-extracted text and metadata from Radio Nederland Wereldomroep archival documents
    - Source: KITLV Archives, Leiden University
-   - OCR and enrichment processing: [Your Name/Institution]
+   - OCR and enrichment processing: Melvin Wevers, Annabel Simons, Jelmer Datema, Thomas Smits (University of Amsterdam)
 
 2. Music metadata enriched from the Discogs database
    - Discogs data is provided under the Discogs Terms of Use
@@ -37,5 +37,5 @@ This dataset contains:
 Citation:
 When using this dataset, please cite:
 
-  [Your Name]. (2026). Radio Nederland Wereldomroep Enriched Corpus (1950-1966)
+  Wevers, M., Simons, A., Datema, J., & Smits, T. (2026). Radio Nederland Wereldomroep Enriched Corpus (1950-1966)
   [Data set]. Zenodo. https://doi.org/10.5281/zenodo.XXXXXX

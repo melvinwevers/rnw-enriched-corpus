@@ -31,7 +31,7 @@ from multiprocessing import Pool, cpu_count
 OUTPUT_DIR = Path("data/publication")
 MARKDOWN_DIR = Path("output_folders")
 METADATA_CSV = Path("rnw_pages_csv.csv")
-MUSIC_JSONL = Path("/home/melvin/projects/INF-MLLM/Infinity-Parser/assets/extraction/music_references_enriched.jsonl")
+MUSIC_JSONL = Path("data/extraction/music_references_enriched_v3.jsonl")
 
 # Version info
 VERSION = "1.0.0"
@@ -442,7 +442,7 @@ def main():
     print(f"\nNext steps:")
     print(f"1. Review files in: {args.output_dir}")
     print(f"2. Test loading with example scripts:")
-    print(f"   cd {args.output_dir}/examples")
+    print(f"   cd scripts/publication/examples")
     print(f"   python load_dataset.py")
     print(f"3. Review documentation (README, CODEBOOK)")
     print(f"4. Upload to Zenodo")
