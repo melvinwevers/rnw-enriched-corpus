@@ -195,4 +195,3 @@ See [docs/DATE_EXTRACTION_METHODS.md](docs/DATE_EXTRACTION_METHODS.md) for full 
 - 🔄 **TODO:** Extract text quality metrics from RNW-main
 - 🔄 **TODO:** Extract Discogs enrichment logic from notebooks
 
-See [RESTRUCTURING_PLAN.md](RESTRUCTURING_PLAN.md) for detailed roadmap.

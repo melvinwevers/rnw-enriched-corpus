@@ -82,7 +82,7 @@ async def main():
     parser.add_argument(
         "--input",
         type=Path,
-        default=Path("/home/melvin/projects/wereldomroep/output_folders"),
+        default=Path("output_folders"),
         help="Input directory with markdown files",
     )
     parser.add_argument(

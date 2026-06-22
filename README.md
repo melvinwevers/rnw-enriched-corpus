@@ -16,8 +16,8 @@ Pipeline to extract, classify, and enrich 226K pages of historical radio broadca
 ### Installation
 
 ```bash
-git clone <repository-url>
-cd wereldomroep
+git clone https://github.com/melvinwevers/rnw-enriched-corpus
+cd rnw-enriched-corpus
 pip install -r requirements.txt
 cp .env.example .env  # Add your API keys
 ```
@@ -44,8 +44,8 @@ python scripts/enrichment/ml_classify.py --all
 python scripts/extraction/extract_music_references.py
 # → data/extraction/music_references_enriched.jsonl
 
-# 5. Analysis
-jupyter notebook notebooks/
+# 5. (Optional) Create data release files
+python scripts/publication/create_data_release.py
 ```
 
 ---
@@ -68,7 +68,6 @@ wereldomroep/
 ├── evaluation/
 │   ├── ocr/                    # OCR quality evaluation
 │   └── extraction/             # Music extraction evaluation
-├── notebooks/                  # Analysis notebooks
 └── figures/                    # Publication figures
 ```
 
@@ -104,9 +103,7 @@ output_categorize.csv        → 8 document types + language
     ↓ ml_classify.py (optional)
 output_classification.csv    → ML classifications
     ↓ extract_music_references.py
-data/extraction/*.jsonl      → Music metadata (52MB, gitignored)
-    ↓ notebooks/
-figures/                     → Publication figures
+data/extraction/*.jsonl      → Music metadata (gitignored)
 ```
 
 ---
@@ -144,19 +141,6 @@ figures/                     → Publication figures
 
 ---
 
-## Analysis Notebooks
-
-- **`enrichment/analysis_enriched.ipynb`** — Discogs metadata analysis (genres, styles, geography)
-- **`analysis/cultural_evolution.ipynb`** — 5 cultural metrics:
-  1. Adoption speed (release-to-broadcast lag)
-  2. Playlist diversity (Shannon entropy)
-  3. Song lifespan
-  4. Repertoire turnover
-  5. Style succession (Rock & Roll vs. Swing)
-- **`corpus/corpus_characterisation.ipynb`** — OCR quality, page distributions, temporal coverage
-
----
-
 ## Environment
 
 ### API Keys (`.env`)
@@ -186,7 +170,7 @@ DEFAULT_PROVIDER=surf  # or "uva"
 
 ## Related Repositories
 
-- **[rnw-radio-flow](../rnw-radio-flow/)** — Event-flow analysis (embedding-based novelty detection)
+- **[rnw-radio-flow](https://github.com/melvinwevers/rnw-radio-flow)** — Event-flow analysis pipeline (embedding-based novelty detection)
 
 ---
 
